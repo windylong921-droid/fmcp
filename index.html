@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F.M.C.P. AI System</title>
+<style>
+  body { background: #0d1117; color: #c9d1d9; font-family: sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+  header { background: #161b22; padding: 12px 15px; font-weight: bold; color: #58a6ff; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
+  button { background: #238636; color: white; border: none; padding: 7px 11px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+  button.danger { background: #da3633; }
+  button.gray { background: #30363d; }
+  #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 12px; line-height: 1.45; word-wrap: break-word; }
+  .user { background: #1f6feb; color: white; align-self: flex-end; }
+  .ai { background: #21262d; color: #e6edf3; align-self: flex-start; border: 1px solid #30363d; }
+  #input-area { display: flex; padding: 10px; background: #161b22; border-top: 1px solid #30363d; gap: 8px; }
+  input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; font-size: 16px; outline: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <span>F.M.C.P.</span>
+  <div style="display:flex; gap:6px;">
+    <button onclick="doiNgonNgu()" id="btn-lang">VI</button>
+    <button class="gray" onclick="doiApiKey()">API Key</button>
+    <button class="danger" onclick="xoaKyUc()">Xóa ký ức</button>
+  </div>
+</header>
+
+<div id="chat-box"></div>
+
+<div id="input-area">
+  <input type="text" id="user-input" placeholder="Nhập lệnh cho F.M.C.P..." onkeypress="if(event.key==='Enter') guiTin()">
+  <button onclick="guiTin()">Gửi</button>
+</div>
+
+<script>
+  let API_KEY = localStorage.getItem("fmcp_api_key") || "";
+  let lang = "VI";
+  let lichSu = JSON.parse(localStorage.getItem("ky_uc_fmcp") || "[]");
+  const chatBox = document.getElementById("chat-box");
+
+  function hienTin(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.innerText = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function doiApiKey() {
+    const keyMoi = prompt("Dán mã API Key (Google AI Studio) của ngài vào đây:", API_KEY);
+    if (keyMoi !== null && keyMoi.trim() !== "") {
+      API_KEY = keyMoi.trim();
+      localStorage.setItem("fmcp_api_key", API_KEY);
+      hienTin("F.M.C.P.: Đã lưu mã khóa bảo mật vào thiết bị, thưa ngài!", "ai");
+    }
+  }
+
+  if (lichSu.length > 0) {
+    lichSu.forEach(item => hienTin(item.parts[0].text, item.role === "user" ? "user" : "ai"));
+  } else {
+    hienTin("F.M.C.P.: Chào mừng ngài! Hệ thống đã sẵn sàng nhận lệnh.", "ai");
+  }
+
+  if (!API_KEY) {
+    setTimeout(doiApiKey, 500);
+  }
+
+  function doiNgonNgu() {
+    lang = (lang === "VI") ? "EN" : "VI";
+    document.getElementById("btn-lang").innerText = lang;
+    hienTin(lang === "VI" ? "F.M.C.P.: Đã chuyển sang Tiếng Việt, thưa ngài." : "F.M.C.P.: Switched to English, Boss.", "ai");
+  }
+
+  function xoaKyUc() {
+    localStorage.removeItem("ky_uc_fmcp");
+    lichSu = [];
+    chatBox.innerHTML = "";
+    hienTin(lang === "VI" ? "F.M.C.P.: Đã xóa toàn bộ ký ức theo lệnh ngài!" : "F.M.C.P.: Memory cleared, Boss!", "ai");
+  }
+
+  async function guiTin() {
+    if (!API_KEY) { doiApiKey(); return; }
+    const input = document.getElementById("user-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    hienTin(text, "user");
+    input.value = "";
+    lichSu.push({ role: "user", parts: [{ text: text }] });
+
+    const tinhCach = (lang === "VI")
+      ? "Bạn tên là F.M.C.P., một trợ lý AI thông minh, trung thành tuyệt đối và giao tiếp tự nhiên. Luôn gọi người dùng là 'Ngài', trả lời ngắn gọn, sắc bén bằng tiếng Việt có dấu."
+      : "Your name is F.M.C.P., a smart, ultra-loyal AI assistant. Always call the user 'Boss', answer concisely in English, and show absolute obedience.";
+
+    const host = "generativelanguage" + ".googleapis.com";
+    const URL = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+
+    try {
+      const res = await fetch(URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: tinhCach }] },
+          contents: lichSu.slice(-40)
+        })
+      });
+      const data = await res.json();
+      const reply = data.candidates[0].content.parts.map(p => p.thought ? "" : p.text).join("");
+      hienTin("F.M.C.P.: " + reply, "ai");
+      lichSu.push({ role: "model", parts: [{ text: reply }] });
+      localStorage.setItem("ky_uc_fmcp", JSON.stringify(lichSu.slice(-40)));
+    } catch (e) {
+      hienTin("F.M.C.P. [LỖI KẾT NỐI]: Kiểm tra lại mạng hoặc bấm nút 'API Key' ở góc trên để kiểm tra mã khóa.", "ai");
+      lichSu.pop();
+    }
+  }
+</script>
+</body>
+</html>
