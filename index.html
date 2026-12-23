@@ -9,9 +9,9 @@
 <style>
 body{background:#0d1117;color:#c9d1d9;font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 header{background:#161b22;padding:10px;font-weight:bold;color:#00ff41;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center}
-.bar{background:#010409;padding:6px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;gap:4px;flex-wrap:wrap}
+.bar{background:#010409;padding:6px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;gap:4px}
 button{background:#238636;color:#fff;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:11px}
-button.danger{background:#da3633}button.gray{background:#30363d}button.warn{background:#d29922;color:#0d1117}button.live{background:linear-gradient(45deg,#00b32c,#00ff41);color:#05070a}
+button.danger{background:#da3633}button.gray{background:#30363d}button.warn{background:#d29922;color:#0d1117}button.live{background:#00ff41;color:#000}
 button.mic{background:#1f6feb;font-size:15px;padding:10px 13px}
 #chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:82%;padding:10px 14px;border-radius:12px;line-height:1.45;word-wrap:break-word}
@@ -19,62 +19,44 @@ button.mic{background:#1f6feb;font-size:15px;padding:10px 13px}
 .sys{background:#161b22;color:#8b949e;align-self:center;font-size:12px;border:1px dashed #30363d}
 #box{display:flex;padding:10px;background:#161b22;border-top:1px solid #30363d;gap:6px}
 input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;font-size:16px;outline:none;min-width:0}
-#orb-overlay{position:fixed;inset:0;background:radial-gradient(circle at center,#07140b 0%,#000000 100%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 20px;z-index:99}
-.orb-wrap{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center;margin:auto}
-.orb{width:155px;height:155px;border-radius:50%;background:radial-gradient(circle,#ffffff 8%,#5cff7a 32%,#00c832 62%,#003b0f 88%,#000000 100%),repeating-radial-gradient(circle,rgba(255,255,255,0.28) 0 3px,transparent 3px 12px);background-blend-mode:screen;box-shadow:0 0 45px #00ff41,0 0 95px #00b32c;transition:all 0.25s ease;animation:breathe 3s infinite ease-in-out}
-.orb.listen{box-shadow:0 0 65px #5cff7a,0 0 130px #00ff41;filter:brightness(1.15);animation:pulseFast 0.7s infinite alternate}
-.orb.speak{box-shadow:0 0 85px #ffffff,0 0 160px #00ff41,0 0 220px #009926;filter:brightness(1.3);animation:speakWave 0.3s infinite alternate}
-.orb.wait{box-shadow:0 0 25px #008f24,0 0 55px #004d13;filter:brightness(0.8);animation:breathe 4s infinite ease-in-out}
-@keyframes breathe{0%,100%{transform:scale(0.95)}50%{transform:scale(1.05)}}
-@keyframes pulseFast{0%{transform:scale(0.96)}100%{transform:scale(1.14)}}
-@keyframes speakWave{0%{transform:scale(1.02)}100%{transform:scale(1.22)}}
-#orb-status{color:#00ff41;font-size:14px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase}
-#orb-sub{color:#e6edf3;font-size:16px;text-align:center;max-width:90%;min-height:48px;line-height:1.4}
+#orb-ov{position:fixed;inset:0;background:#020804;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 20px;z-index:99}
+.orb{width:155px;height:155px;margin:auto;border-radius:50%;background:radial-gradient(circle,#fff 8%,#5cff7a 32%,#00c832 62%,#003b0f 88%,#000 100%),repeating-radial-gradient(circle,rgba(255,255,255,0.28) 0 3px,transparent 3px 12px);background-blend-mode:screen;box-shadow:0 0 45px #00ff41,0 0 95px #00b32c;transition:0.25s;animation:br 3s infinite ease-in-out}
+.orb.listen{box-shadow:0 0 70px #5cff7a,0 0 140px #00ff41;animation:pu 0.7s infinite alternate}
+.orb.speak{box-shadow:0 0 90px #fff,0 0 180px #00ff41;animation:sp 0.3s infinite alternate}
+@keyframes br{0%,100%{transform:scale(0.95)}50%{transform:scale(1.05)}}
+@keyframes pu{0%{transform:scale(0.96)}100%{transform:scale(1.14)}}
+@keyframes sp{0%{transform:scale(1.02)}100%{transform:scale(1.22)}}
 </style>
 </head>
 <body>
-<header>
-<span>F.M.C.P. v5.2</span>
-<div style="display:flex;gap:5px"><button class="live" onclick="openOrb()">🌌 Live</button><button onclick="doiLang()" id="btn-lang">VI</button><button class="gray" onclick="doiKey()">Key</button><button class="danger" onclick="xoaMem()">Xóa</button></div>
-</header>
-<div class="bar">
-<span id="net" style="color:#3fb950">● Online</span>
-<div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button></div>
-</div>
+<header><span>F.M.C.P. v5.4</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
+<div class="bar"><span id="net" style="color:#3fb950">● Online</span><div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button></div></div>
 <div id="chat"></div>
-<div id="box"><button id="b-mic" class="mic" onclick="mMic()">🎙️</button><input id="inp" placeholder="Nói 'Ê FMCP' hoặc nhập..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()" style="padding:12px 14px">Gửi</button></div>
-<div id="orb-overlay">
-<div style="width:100%;display:flex;justify-content:space-between;align-items:center"><span style="color:#00ff41;font-weight:bold">F.M.C.P. CORE</span><button class="gray" onclick="closeOrb()">Thu nhỏ ✕</button></div>
-<div class="orb-wrap"><div id="orb" class="orb"></div></div>
-<div id="orb-sub">Sẵn sàng nhận lệnh, thưa ngài...</div>
-<div id="orb-status">ĐANG CHỜ</div>
-<div style="display:flex;gap:12px;margin-top:15px"><button class="live" onclick="mMic()" style="padding:14px 20px;border-radius:30px">🎙️ Nói ngay</button><button class="danger" onclick="closeOrb()" style="padding:14px 20px;border-radius:30px">Kết thúc</button></div>
-</div>
+<div id="box"><button class="mic" onclick="mMic()">🎙️</button><input id="inp" placeholder="Nói 'Ê FMCP' hoặc nhập..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()" style="padding:12px 14px">Gửi</button></div>
+<div id="orb-ov"><div style="width:100%;display:flex;justify-content:space-between"><span style="color:#00ff41;font-weight:bold">F.M.C.P. CORE</span><button class="gray" onclick="cOrb()">Thu nhỏ ✕</button></div><div id="orb" class="orb"></div><div id="o-sub" style="color:#e6edf3;text-align:center;min-height:45px">Sẵn sàng nhận lệnh, thưa ngài...</div><div id="o-st" style="color:#00ff41;font-weight:bold;font-size:13px">ĐANG CHỜ</div><div style="display:flex;gap:12px"><button class="live" onclick="mMic()" style="padding:12px 18px;border-radius:25px">🎙️ Nói ngay</button><button class="danger" onclick="cOrb()" style="padding:12px 18px;border-radius:25px">Đóng</button></div></div>
 <script>
-let K=localStorage.getItem("fmcp_api_key")||"",L="VI",P=localStorage.getItem("fmcp_perm")==="true",V=localStorage.getItem("fmcp_voice")==="true",W=false,A=false,S=false,ORB=false,H=new Array();
+let K=localStorage.getItem("fmcp_api_key")||"",L="VI",P=localStorage.getItem("fmcp_perm")==="true",V=localStorage.getItem("fmcp_voice")==="true",W=false,A=false,S=false,ORB=false,H=[];
 try{const r=localStorage.getItem("ky_uc_fmcp");if(r)H=JSON.parse(r)}catch(e){}
 const C=document.getElementById("chat");
-function setOrb(st,sub,txt){document.getElementById("orb").className="orb "+st;if(sub)document.getElementById("orb-sub").innerText=sub;if(txt)document.getElementById("orb-status").innerText=txt}
-function openOrb(){ORB=true;document.getElementById("orb-overlay").style.display="flex";if(!V){V=true;localStorage.setItem("fmcp_voice","true");uV()}mMic()}
-function closeOrb(){ORB=false;document.getElementById("orb-overlay").style.display="none";if("speechSynthesis" in window)speechSynthesis.cancel()}
+function sOrb(c,sub,st){document.getElementById("orb").className="orb "+c;if(sub)document.getElementById("o-sub").innerText=sub;if(st)document.getElementById("o-st").innerText=st}
+function oOrb(){ORB=true;document.getElementById("orb-ov").style.display="flex";if(!V){V=true;localStorage.setItem("fmcp_voice","true");uV()}mMic()}
+function cOrb(){ORB=false;document.getElementById("orb-ov").style.display="none";if("speechSynthesis" in window)speechSynthesis.cancel()}
 function add(t,s){const d=document.createElement("div");d.className="msg "+s;d.innerText=t;C.appendChild(d);C.scrollTop=C.scrollHeight}
-function getMale(){const vs=speechSynthesis.getVoices(),lc=L==="VI"?"vi":"en";return vs.find(v=>v.lang.toLowerCase().includes(lc)&&(v.name.toLowerCase().includes("male")||v.name.toLowerCase().includes("nam")||v.name.toLowerCase().includes("minh")||v.name.toLowerCase().includes("david")))||vs.find(v=>v.lang.toLowerCase().includes(lc))}
-if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=getMale;
-function say(t,cb){if(!("speechSynthesis" in window)){if(cb)cb();return}speechSynthesis.cancel();S=true;const c=t.replace(/^F\.M\.C\.P\.:\s*/i,"");setOrb("speak",c,"F.M.C.P. ĐANG NÓI");const u=new SpeechSynthesisUtterance(c),mv=getMale();if(mv)u.voice=mv;u.lang=L==="VI"?"vi-VN":"en-US";u.pitch=0.8;u.rate=1.05;u.onend=u.onerror=()=>{S=false;setOrb(W?"wait":"",c,W?"CHỜ GỌI 'Ê FMCP'":"HOÀN TẤT");if(cb)cb()};speechSynthesis.speak(u)}
+function say(t,cb){if(!("speechSynthesis" in window)){if(cb)cb();return}speechSynthesis.cancel();S=true;const c=t.replace(/^F\.M\.C\.P\.:\s*/i,"");sOrb("speak",c,"F.M.C.P. ĐANG NÓI");const u=new SpeechSynthesisUtterance(c),vs=speechSynthesis.getVoices(),lc=L==="VI"?"vi":"en",mv=vs.find(v=>v.lang.toLowerCase().includes(lc)&&/male|nam|minh|david/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().includes(lc));if(mv)u.voice=mv;u.lang=L==="VI"?"vi-VN":"en-US";u.pitch=0.8;u.rate=1.05;u.onend=u.onerror=()=>{S=false;sOrb("",c,W?"CHỜ GỌI 'Ê FMCP'":"SẴN SÀNG");if(cb)cb()};speechSynthesis.speak(u)}
 function uV(){const b=document.getElementById("b-voice");b.innerText=V?"🔊 Loa: BẬT":"🔇 Loa: TẮT";b.className=V?"":"gray";if(!V&&"speechSynthesis" in window)speechSynthesis.cancel()}uV();
 function tVoice(){V=!V;localStorage.setItem("fmcp_voice",V);uV();if(V)say(L==="VI"?"Đã bật giọng nam trầm.":"Male voice on.")}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let R=null,G=false;
-if(SR){R=new SR();R.onstart=()=>{G=true;setOrb(A||!W?"listen":"wait",null,A||!W?"ĐANG NGHE NGÀI...":"CHỜ GỌI 'Ê FMCP'...")};R.onresult=e=>{const raw=e.results.item(0).item(0).transcript.trim(),low=raw.toLowerCase().replace(/\./g,""),rx=new RegExp("^(ê|ơi|này|hey|hello|hi|ok|alo)\\s*(f\\s*m\\s*c\\s*p|fmcp|ép mờ xê pê|ép em xi pi),?\\s*","i");if(W&&!A){if(rx.test(low)){const c=raw.replace(rx,"").trim();A=true;if(c.length>1){document.getElementById("inp").value=c;send()}else{const m=L==="VI"?"F.M.C.P.: Dạ, ngài cần gì?":"F.M.C.P.: Yes, Boss?";add(m,"ai");if(V)say(m,()=>setTimeout(sMic,400));else setTimeout(sMic,400)}}}else{A=false;document.getElementById("inp").value=raw;send()}};R.onerror=e=>{G=false;if(e.error==="not-allowed"){W=false;document.getElementById("b-wake").innerText="👂 Gọi: TẮT";add("Chưa cấp quyền Micro.","sys")}};R.onend=()=>{G=false;if((W||A)&&!S)setTimeout(sMic,500);else if(!S)setOrb("","","SẴN SÀNG")}}
+if(SR){R=new SR();R.onstart=()=>{G=true;sOrb(A||!W?"listen":"",null,A||!W?"ĐANG NGHE...":"CHỜ GỌI 'Ê FMCP'...")};R.onresult=e=>{const raw=e.results.item(0).item(0).transcript.trim(),low=raw.toLowerCase().replace(/\./g,""),rx=new RegExp("^(ê|ơi|này|hey|hello|hi|ok|alo)\\s*(f\\s*m\\s*c\\s*p|fmcp|ép mờ xê pê|ép em xi pi),?\\s*","i");if(W&&!A){if(rx.test(low)){const c=raw.replace(rx,"").trim();A=true;if(c.length>1){document.getElementById("inp").value=c;send()}else{const m=L==="VI"?"F.M.C.P.: Dạ, ngài cần gì?":"F.M.C.P.: Yes, Boss?";add(m,"ai");if(V)say(m,()=>setTimeout(sMic,400));else setTimeout(sMic,400)}}}else{A=false;document.getElementById("inp").value=raw;send()}};R.onerror=e=>{G=false;if(e.error==="not-allowed"){W=false;document.getElementById("b-wake").innerText="👂 Gọi: TẮT";add("Chưa cấp quyền Micro.","sys")}};R.onend=()=>{G=false;if((W||A)&&!S)setTimeout(sMic,500);else if(!S)sOrb("","","SẴN SÀNG")}}
 function sMic(){if(!R||G||S)return;try{R.lang=L==="VI"?"vi-VN":"en-US";R.start()}catch(e){}}
-function tWake(){if(!R)return alert("Máy không hỗ trợ.");W=!W;const b=document.getElementById("b-wake");b.innerText=W?"👂 Gọi: BẬT":"👂 Gọi: TẮT";b.className=W?"":"gray";A=false;if(W){add("Đang chờ gọi 'Ê FMCP'...","sys");sMic()}else if(G)R.stop()}
+function tWake(){if(!R)return alert("Không hỗ trợ.");W=!W;const b=document.getElementById("b-wake");b.innerText=W?"👂 Gọi: BẬT":"👂 Gọi: TẮT";b.className=W?"":"gray";A=false;if(W){add("Đang chờ gọi 'Ê FMCP'...","sys");sMic()}else if(G)R.stop()}
 function mMic(){if(!R)return alert("Không hỗ trợ Micro.");if("speechSynthesis" in window){speechSynthesis.cancel();S=false}A=true;if(G)R.stop();setTimeout(sMic,250)}
 function uP(){const b=document.getElementById("b-perm");if(!navigator.onLine){P=false;localStorage.setItem("fmcp_perm","false");b.innerText="Quyền: NGẮT";b.className="danger"}else{b.innerText=P?"Quyền: CẤP":"Quyền: KHÓA";b.className=P?"":"warn"}}
 function uN(){const n=document.getElementById("net");n.innerText=navigator.onLine?"● Online":"● MẤT MẠNG";n.style.color=navigator.onLine?"#3fb950":"#f85149";if(!navigator.onLine&&P)add("Mất mạng! Đã thu hồi quyền.","sys");uP()}addEventListener("online",uN);addEventListener("offline",uN);uN();
 function tPerm(){if(!navigator.onLine)return alert("Mất mạng!");P=!P;localStorage.setItem("fmcp_perm",P);uP();add(P?"F.M.C.P.: Đã cấp quyền!":"F.M.C.P.: Đã khóa quyền.","ai")}
-function doiKey(){const k=prompt("Nhập API Key:",K);if(k&&k.trim()){K=k.trim();localStorage.setItem("fmcp_api_key",K);add("F.M.C.P.: Đã lưu Key!","ai")}}
+function dKey(){const k=prompt("Nhập API Key:",K);if(k&&k.trim()){K=k.trim();localStorage.setItem("fmcp_api_key",K);add("F.M.C.P.: Đã lưu Key!","ai")}}
 if(H.length>0)H.forEach(i=>add(i.parts.at(0).text,i.role==="user"?"user":"ai"));else add("F.M.C.P.: Sẵn sàng nhận lệnh, thưa ngài!","ai");
-if(!K)setTimeout(doiKey,500);
-function doiLang(){L=L==="VI"?"EN":"VI";document.getElementById("btn-lang").innerText=L;add(L==="VI"?"F.M.C.P.: Tiếng Việt.":"F.M.C.P.: English.","ai")}
-function xoaMem(){localStorage.removeItem("ky_uc_fmcp");H=new Array();C.innerHTML="";add("F.M.C.P.: Đã xóa ký ức!","ai")}
+if(!K)setTimeout(dKey,500);
+function dLang(){L=L==="VI"?"EN":"VI";document.getElementById("b-lang").innerText=L;add(L==="VI"?"F.M.C.P.: Tiếng Việt.":"F.M.C.P.: English.","ai")}
+function xMem(){localStorage.removeItem("ky_uc_fmcp");H=[];C.innerHTML="";add("F.M.C.P.: Đã xóa ký ức!","ai")}
 function run(m,c,p,r){if(!P)return add("Chưa bật 'Quyền'.","sys");if(m==="ASK"&&!confirm("Cho phép "+c+": "+p+"?"))return;const q=encodeURIComponent(p),g="https://www.google"+".com",y="https://www.youtube"+".com";if(c==="OPEN_URL")location.href=p;else if(c==="SEARCH_WEB")location.href=g+"/search?q="+q;else if(c==="SEARCH_YT")location.href=y+"/results?search_query="+q;else if(c==="OPEN_MAP")location.href=g+"/maps/search/"+q;else if(c==="CALL")location.href="tel:"+p.replace(/\s+/g,"");else if(c==="VIBRATE"&&navigator.vibrate)navigator.vibrate(300);else if(c==="SPEAK")say(r)}
-async function send(){if(!K)return doiKey();if(!navigator.onLine)return add("Mất mạng.","sys");const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;add(t,"user");setOrb("","Ngài: "+t,"ĐANG XỬ LÝ...");i.value="";H.push({role:"user",parts:new Array({text:t})});const sys=(L==="VI"?"Bạn là F.M.C.P., AI nam trung thành tuyệt đối, gọi người dùng là 'Ngài', trả lời ngắn gọn tự nhiên tiếng Việt. ":"You are F.M.C.P., loyal male AI, call user 'Boss', concise English. ")+"KHÔNG tự ý đề xuất tìm kiếm khi chỉ hỏi đáp thông thường. Chỉ thêm <<<EXEC|LỆNH|tham_số>>> khi người dùng trực tiếp ra lệnh (youtube, tìm google, chỉ đường, gọi, rung, đọc). Chỉ thêm <<<ASK|LỆNH|tham_số>>> khi cực kỳ cần mở ứng dụng ngoài. Lệnh: SEARCH_YT, SEARCH_WEB, OPEN_URL, OPEN_MAP, CALL, VIBRATE, SPEAK.",u="https://generativelanguage."+"googleapis"+".com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";try{const r=await fetch(u+K,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system_instruction:{parts:new Array({text:sys})},contents:H.slice(-40)})});const d=await r.json(),raw=d.candidates.at(0).content.parts.map(p=>p.thought?"":p.text).join(""),rxCmd=new RegExp("<<<(EXEC|ASK)\|([A-Z_]+)\|(.+?)>>>"),m=raw.match(rxCmd),rep=raw.replace(new RegExp("<<<.+?>>>","g"),"").trim();add("F.M.C.P.: "+rep,"ai");H.push({role:"model",parts:new Array({text:rep})});localStorage.setItem("ky_uc_fmcp",JSON.stringify(H.slice(-40)));const af=()=>{if(W||ORB)setTimeout(sMic,500);if(m)setTimeout(()=>run(m.at(1),m.at(2),m.at(3).trim(),rep),300)};if(V&&(!m||m.at(2)!=="SPEAK"))say(rep,af);else{setOrb("",rep,"SẴN SÀNG");af()}}catch(e){add("F.M.C.P. LỖI: Kiểm tra Key/Mạng.","ai");setOrb("","Lỗi kết nối","LỖI");H.pop();if(W)setTimeout(sMic,500)}}
+async function send(){if(!K)return dKey();if(!navigator.onLine)return add("Mất mạng.","sys");const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;add(t,"user");sOrb("","Ngài: "+t,"ĐANG XỬ LÝ...");i.value="";H.push({role:"user",parts:new Array({text:t})});const sys=(L==="VI"?"Bạn là F.M.C.P., AI nam trung thành tuyệt đối, gọi người dùng là 'Ngài', trả lời ngắn gọn tự nhiên tiếng Việt. ":"You are F.M.C.P., loyal male AI, call user 'Boss', concise English. ")+"KHÔNG tự ý đề xuất tìm kiếm khi chỉ hỏi đáp thông thường. Chỉ thêm <<<EXEC;LỆNH;tham_số>>> khi người dùng trực tiếp ra lệnh (youtube, tìm google, chỉ đường, gọi, rung, đọc). Chỉ thêm <<<ASK;LỆNH;tham_số>>> khi cực kỳ cần mở ứng dụng ngoài. Lệnh: SEARCH_YT, SEARCH_WEB, OPEN_URL, OPEN_MAP, CALL, VIBRATE, SPEAK.",u="https://generativelanguage."+"googleapis"+".com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";try{const r=await fetch(u+K,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system_instruction:{parts:new Array({text:sys})},contents:H.slice(-40)})});const d=await r.json(),raw=d.candidates.at(0).content.parts.map(p=>p.thought?"":p.text).join(""),m=raw.match(/<<<(EXEC|ASK);([A-Z_]+);(.+?)>>>/),rep=raw.replace(/<<<.+?>>>/g,"").trim();add("F.M.C.P.: "+rep,"ai");H.push({role:"model",parts:new Array({text:rep})});localStorage.setItem("ky_uc_fmcp",JSON.stringify(H.slice(-40)));const af=()=>{if(W||ORB)setTimeout(sMic,500);if(m)setTimeout(()=>run(m.at(1),m.at(2),m.at(3).trim(),rep),300)};if(V&&(!m||m.at(2)!=="SPEAK"))say(rep,af);else{sOrb("",rep,"SẴN SÀNG");af()}}catch(e){add("F.M.C.P. LỖI: Kiểm tra Key/Mạng.","ai");sOrb("","Lỗi kết nối","LỖI");H.pop();if(W)setTimeout(sMic,500)}}
