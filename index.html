@@ -5,192 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>F.M.C.P. AI System</title>
 <link rel="manifest" href="manifest.json">
-<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 <style>
-  body { background: #0d1117; color: #c9d1d9; font-family: sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
-  header { background: #161b22; padding: 10px 12px; font-weight: bold; color: #58a6ff; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
-  .status-bar { background: #010409; padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; }
-  button { background: #238636; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
-  button.danger { background: #da3633; }
-  button.gray { background: #30363d; }
-  button.warn { background: #d29922; color: #0d1117; }
-  #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 82%; padding: 10px 14px; border-radius: 12px; line-height: 1.45; word-wrap: break-word; }
-  .user { background: #1f6feb; color: #fff; align-self: flex-end; }
-  .ai { background: #21262d; color: #e6edf3; align-self: flex-start; border: 1px solid #30363d; }
-  .sys { background: #161b22; color: #8b949e; align-self: center; font-size: 12px; border: 1px dashed #30363d; }
-  #input-area { display: flex; padding: 10px; background: #161b22; border-top: 1px solid #30363d; gap: 8px; }
-  input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; outline: none; }
+body{background:#0d1117;color:#c9d1d9;font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh}
+header{background:#161b22;padding:10px 12px;font-weight:bold;color:#58a6ff;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center}
+.status-bar{background:#010409;padding:6px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;gap:4px;flex-wrap:wrap}
+button{background:#238636;color:#fff;border:none;padding:6px 8px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:11px}
+button.danger{background:#da3633}button.gray{background:#30363d}button.warn{background:#d29922;color:#0d1117}
+button.mic{background:#1f6feb;font-size:15px;padding:10px 13px}
+button.mic.listening{background:#da3633;animation:pulse 1s infinite}
+button.mic.standby{background:#8957e5}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+#chat-box{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:12px;line-height:1.45;word-wrap:break-word}
+.user{background:#1f6feb;color:#fff;align-self:flex-end}.ai{background:#21262d;color:#e6edf3;align-self:flex-start;border:1px solid #30363d}
+.sys{background:#161b22;color:#8b949e;align-self:center;font-size:12px;border:1px dashed #30363d}
+#input-area{display:flex;padding:10px;background:#161b22;border-top:1px solid #30363d;gap:6px;align-items:center}
+input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;font-size:16px;outline:none;min-width:0}
 </style>
 </head>
 <body>
 <header>
-  <span>F.M.C.P. v2.4</span>
-  <div style="display:flex;gap:5px">
-    <button onclick="doiNgonNgu()" id="btn-lang">VI</button>
-    <button class="gray" onclick="doiApiKey()">API Key</button>
-    <button class="danger" onclick="xoaKyUc()">Xóa ký ức</button>
-  </div>
+<span>F.M.C.P. v2.6</span>
+<div style="display:flex;gap:5px"><button onclick="doiNgonNgu()" id="btn-lang">VI</button><button class="gray" onclick="doiApiKey()">API Key</button><button class="danger" onclick="xoaKyUc()">Xóa ký ức</button></div>
 </header>
 <div class="status-bar">
-  <span id="net-status" style="color:#3fb950">● Mạng: Trực tuyến</span>
-  <button id="btn-perm" class="warn" onclick="chuyenQuyen()">Quyền thiết bị: ĐANG KHÓA</button>
+<span id="net-status" style="color:#3fb950">● Online</span>
+<div style="display:flex;gap:4px">
+<button id="btn-wake" class="gray" onclick="batTatNgheGoi()">👂 Gọi tên: TẮT</button>
+<button id="btn-voice" class="gray" onclick="batTatGiongNoi()">🔇 Loa: TẮT</button>
+<button id="btn-perm" class="warn" onclick="chuyenQuyen()">Quyền: KHÓA</button>
+</div>
 </div>
 <div id="chat-box"></div>
-<div id="input-area">
-  <input type="text" id="user-input" placeholder="Nhập lệnh cho F.M.C.P..." onkeypress="if(event.key==='Enter')guiTin()">
-  <button onclick="guiTin()">Gửi</button>
-</div>
+<div id="input-area"><button id="btn-mic" class="mic" onclick="batMicThuCong()">🎙️</button><input type="text" id="user-input" placeholder="Nói 'Ê FMCP' hoặc nhập lệnh..." onkeypress="if(event.key==='Enter')guiTin()"><button onclick="guiTin()" style="padding:12px 14px">Gửi</button></div>
 <script>
-let API_KEY = localStorage.getItem("fmcp_api_key") || "";
-let lang = "VI";
-let coQuyen = localStorage.getItem("fmcp_perm") === "true";
-let lichSu = [];
-try { lichSu = JSON.parse(localStorage.getItem("ky_uc_fmcp") || "[]"); } catch(e) { lichSu = []; }
-const chatBox = document.getElementById("chat-box");
-
-function hienTin(t, s) {
-  const d = document.createElement("div");
-  d.className = "msg " + s;
-  d.innerText = t;
-  chatBox.appendChild(d);
-  chatBox.scrollTop = chatBox.scrollHeight;
+let API_KEY=localStorage.getItem("fmcp_api_key")||"",lang="VI",coQuyen=localStorage.getItem("fmcp_perm")==="true",tuDongDoc=localStorage.getItem("fmcp_voice")==="true",ngheGoi=false,daDanhThuc=false,dangNoi=false,lichSu=[];
+try{lichSu=JSON.parse(localStorage.getItem("ky_uc_fmcp")||"[]")}catch(e){lichSu=[]}
+const chatBox=document.getElementById("chat-box");
+function hienTin(t,s){const d=document.createElement("div");d.className="msg "+s;d.innerText=t;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight}
+function docThanhTieng(vanBan,callback){if(!("speechSynthesis" in window)){if(callback)callback();return}window.speechSynthesis.cancel();dangNoi=true;const cleanText=vanBan.replace(/^F\.M\.C\.P\.:\s*/i,"");const u=new SpeechSynthesisUtterance(cleanText);u.lang=lang==="VI"?"vi-VN":"en-US";u.rate=1.05;u.onend=()=>{dangNoi=false;if(callback)callback()};u.onerror=()=>{dangNoi=false;if(callback)callback()};window.speechSynthesis.speak(u)}
+function capNhatNutLoa(){const bv=document.getElementById("btn-voice");bv.innerText=tuDongDoc?"🔊 Loa: BẬT":"🔇 Loa: TẮT";bv.className=tuDongDoc?"":"gray";if(!tuDongDoc&&"speechSynthesis" in window)window.speechSynthesis.cancel()}
+capNhatNutLoa();
+function batTatGiongNoi(){tuDongDoc=!tuDongDoc;localStorage.setItem("fmcp_voice",tuDongDoc?"true":"false");capNhatNutLoa();if(tuDongDoc)docThanhTieng(lang==="VI"?"Đã bật giọng nói, thưa ngài.":"Voice enabled, Boss.")}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null,dangNghe=false;
+if(SpeechRecognition){
+recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=false;
+recognition.onstart=function(){dangNghe=true;const mb=document.getElementById("btn-mic");mb.classList.remove("standby");if(daDanhThuc||!ngheGoi){mb.classList.add("listening");document.getElementById("user-input").placeholder=lang==="VI"?"Đang nghe lệnh ngài...":"Listening command..."}else{mb.classList.add("standby");document.getElementById("user-input").placeholder=lang==="VI"?"Đang chờ gọi 'Ê FMCP'...":"Waiting 'Hey FMCP'..."}};
+recognition.onresult=function(e){
+const rawTxt=e.results[0][0].transcript.trim(),low=rawTxt.toLowerCase().replace(/\./g,"");
+const wakeRegex=/^(ê|ơi|này|hey|hello|hi|ok|alo)\s*(f\s*m\s*c\s*p|fmcp|ép mờ xê pê|ép em xi pi)[,\s]*/i;
+if(ngheGoi&&!daDanhThuc){
+if(wakeRegex.test(low)){
+const lenhKemTheo=rawTxt.replace(wakeRegex,"").trim();
+daDanhThuc=true;
+if(lenhKemTheo.length>1){document.getElementById("user-input").value=lenhKemTheo;guiTin()}
+else{const chao=lang==="VI"?"F.M.C.P.: Dạ, ngài cần gì ạ?":"F.M.C.P.: Yes, Boss?";hienTin(chao,"ai");if(tuDongDoc)docThanhTieng(chao,()=>khoiDongLaiMic());else khoiDongLaiMic()}
 }
-
-function capNhatQuyen() {
-  const b = document.getElementById("btn-perm");
-  if (!navigator.onLine) {
-    coQuyen = false;
-    localStorage.setItem("fmcp_perm", "false");
-    b.innerText = "Quyền thiết bị: ĐÃ NGẮT (MẤT MẠNG)";
-    b.className = "danger";
-  } else if (coQuyen) {
-    b.innerText = "Quyền thiết bị: ĐÃ CẤP QUYỀN";
-    b.className = "";
-  } else {
-    b.innerText = "Quyền thiết bị: ĐANG KHÓA";
-    b.className = "warn";
-  }
+}else{daDanhThuc=false;document.getElementById("user-input").value=rawTxt;guiTin()}
+};
+recognition.onerror=function(){dangNghe=false};
+recognition.onend=function(){dangNghe=false;const mb=document.getElementById("btn-mic");mb.classList.remove("listening","standby");if((ngheGoi||daDanhThuc)&&!dangNoi)setTimeout(khoiDongLaiMic,300)};
 }
-
-function capNhatMang() {
-  const n = document.getElementById("net-status");
-  if (navigator.onLine) {
-    n.innerText = "● Mạng: Trực tuyến";
-    n.style.color = "#3fb950";
-  } else {
-    n.innerText = "● Mạng: MẤT KẾT NỐI";
-    n.style.color = "#f85149";
-    if (coQuyen) hienTin("[BẢO MẬT]: Mất mạng! Đã tự động thu hồi quyền thiết bị.", "sys");
-  }
-  capNhatQuyen();
-}
-window.addEventListener("online", capNhatMang);
-window.addEventListener("offline", capNhatMang);
-capNhatMang();
-
-function chuyenQuyen() {
-  if (!navigator.onLine) return alert("Mất mạng! Không thể cấp quyền.");
-  if (!coQuyen) {
-    if (confirm("Cấp toàn quyền cho F.M.C.P. điều khiển thiết bị này?")) {
-      coQuyen = true;
-      localStorage.setItem("fmcp_perm", "true");
-      capNhatQuyen();
-      hienTin("F.M.C.P.: Đã nhận quyền điều khiển. Mọi lệnh của ngài sẽ chạy ngay!", "ai");
-    }
-  } else {
-    coQuyen = false;
-    localStorage.setItem("fmcp_perm", "false");
-    capNhatQuyen();
-    hienTin("F.M.C.P.: Đã khóa quyền thiết bị.", "ai");
-  }
-}
-
-function doiApiKey() {
-  const k = prompt("Dán mã API Key của ngài:", API_KEY);
-  if (k && k.trim()) {
-    API_KEY = k.trim();
-    localStorage.setItem("fmcp_api_key", API_KEY);
-    hienTin("F.M.C.P.: Đã lưu mã khóa!", "ai");
-  }
-}
-
-if (lichSu.length > 0) lichSu.forEach(i => hienTin(i.parts[0].text, i.role === "user" ? "user" : "ai"));
-else hienTin("F.M.C.P.: Chào mừng ngài! Hệ thống đã sẵn sàng.", "ai");
-if (!API_KEY) setTimeout(doiApiKey, 500);
-
-function doiNgonNgu() {
-  lang = lang === "VI" ? "EN" : "VI";
-  document.getElementById("btn-lang").innerText = lang;
-  hienTin(lang === "VI" ? "F.M.C.P.: Đã chuyển Tiếng Việt." : "F.M.C.P.: Switched to English.", "ai");
-}
-
-function xoaKyUc() {
-  localStorage.removeItem("ky_uc_fmcp");
-  lichSu = [];
-  chatBox.innerHTML = "";
-  hienTin("F.M.C.P.: Đã xóa toàn bộ ký ức!", "ai");
-}
-
-function thucThi(mode, cmd, param, rep) {
-  if (!coQuyen) return hienTin("F.M.C.P.: Lệnh bị chặn vì chưa bật 'Quyền thiết bị'.", "sys");
-  if (mode === "ASK" && !confirm("F.M.C.P. xin phép đề xuất:\n👉 " + cmd + ": " + param + "\n\nCho phép không?")) {
-    return hienTin("F.M.C.P.: Đã hủy thao tác đề xuất.", "ai");
-  }
-  const q = encodeURIComponent(param);
-  const yt = "www.youtube" + ".com";
-  const gg = "www.google" + ".com";
-  if (cmd === "OPEN_URL") window.location.href = param;
-  else if (cmd === "SEARCH_WEB") window.location.href = "https://" + gg + "/search?q=" + q;
-  else if (cmd === "SEARCH_YT") window.location.href = "https://" + yt + "/results?search_query=" + q;
-  else if (cmd === "OPEN_MAP") window.location.href = "https://" + gg + "/maps/search/" + q;
-  else if (cmd === "CALL") window.location.href = "tel:" + param.replace(/\s+/g, "");
-  else if (cmd === "VIBRATE" && navigator.vibrate) navigator.vibrate([300, 100, 300]);
-  else if (cmd === "SPEAK" && "speechSynthesis" in window) {
-    const u = new SpeechSynthesisUtterance(rep);
-    u.lang = lang === "VI" ? "vi-VN" : "en-US";
-    speechSynthesis.speak(u);
-  }
-}
-
-async function guiTin() {
-  if (!API_KEY) return doiApiKey();
-  if (!navigator.onLine) return hienTin("[LỖI MẠNG]: Đang ngoại tuyến.", "sys");
-  const inp = document.getElementById("user-input");
-  const txt = inp.value.trim();
-  if (!txt) return;
-  hienTin(txt, "user");
-  inp.value = "";
-  lichSu.push({ role: "user", parts: [{ text: txt }] });
-
-  const luat = "Luật lệnh: Hễ người dùng yêu cầu hành động (mở youtube, bật bài hát, tìm kiếm, chỉ đường, gọi, rung, đọc to...), BẮT BUỘC dùng EXEC để chạy ngay không hỏi. CHỈ dùng ASK khi bạn tự ý đề xuất. Cuối câu chèn 1 thẻ [EXEC:LỆNH|tham_số] hoặc [ASK:LỆNH|tham_số]: SEARCH_YT|tên bài, SEARCH_WEB|từ khóa, OPEN_URL|https://..., OPEN_MAP|địa điểm, CALL|số đt, VIBRATE|on, SPEAK|on.";
-  const sys = lang === "VI" ? "Bạn tên F.M.C.P., trợ lý AI trung thành tuyệt đối, luôn gọi người dùng là 'Ngài', trả lời ngắn gọn tiếng Việt có dấu. " + luat : "You are F.M.C.P., ultra-loyal AI assistant, call user 'Boss', answer concisely in English. " + luat;
-  const host = "generativelanguage" + ".googleapis.com";
-  const endpoint = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
-
-  try {
-    const r = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: sys }] }, contents: lichSu.slice(-40) })
-    });
-    const d = await r.json();
-    const raw = d.candidates[0].content.parts.map(p => p.thought ? "" : p.text).join("");
-    const m = raw.match(/\[(EXEC|ASK):([A-Z_]+)\|([^\]]+)\]/);
-    const rep = raw.replace(/\[(EXEC|ASK):[^\]]+\]/g, "").trim();
-
-    hienTin("F.M.C.P.: " + rep, "ai");
-    lichSu.push({ role: "model", parts: [{ text: rep }] });
-    localStorage.setItem("ky_uc_fmcp", JSON.stringify(lichSu.slice(-40)));
-
-    if (m) {
-      setTimeout(() => thucThi(m[1], m[2], m[3].trim(), rep), 400);
-    }
-  } catch (e) {
-    hienTin("F.M.C.P. [LỖI]: Kiểm tra mạng hoặc API Key.", "ai");
-    lichSu.pop();
-  }
-}
-</script>
-</body>
-</html>
+function khoiDongLaiMic(){if(!recognition||dangNghe||dangNoi)return;try{recognition.lang=lang==="VI"?"vi-VN":"en-US";recognition.start()}catch(e){}}
+function batTatNgheGoi(){if(!recognition)return alert("Máy chưa hỗ trợ nhận diện giọng nói nền.");ngheGoi=!ngheGoi;const bw=document.getElementById("btn-wake");if(ngheGoi){bw.innerText="👂 Gọi tên: BẬT";bw.className="";daDanhThuc=false;hienTin("[VOICE]: Đã bật chế độ chờ gọi 'Ê FMCP' / 'Hey FMCP'.","sys");khoiDongLaiMic()}else{bw.innerText="👂 Gọi tên: TẮT";bw.className="gray";daDanhThuc=false;if(dangNghe)recognition.stop()}}
+function batMicThuCong(){if(!recognition)return alert("Trình duyệt chưa hỗ trợ Micro trực tiếp.");daDanhThuc=true;if(dangNghe)recognition.stop();setTimeout(khoiDongLaiMic,200)}
+function capNhatQuyen(){const b=document.getElementById("btn-perm");if(!navigator.onLine){coQuyen=false;localStorage.setItem("fmcp_perm","false");b.innerText="Quyền: NGẮT";b.className="danger"}else if(coQuyen){b.innerText="Quyền: CẤP";b.className=""}else{b.innerText="Quyền: KHÓA";b.className="warn"}}
+function capNhatMang(){const n=document.getElementById("net-status");if(navigator.onLine){n.innerText="● Online";n.style.color="#3fb950"}else{n.innerText="● MẤT MẠNG";n.style.color="#f85149";if(coQuyen)hienTin("[BẢO MẬT]: Mất mạng! Đã thu hồi quyền thiết bị.","sys")}capNhatQuyen()}
+window.addEventListener("online",capNhatMang);window.addEventListener("offline",capNhatMang);capNhatMang();
+function chuyenQuyen(){if(!navigator.onLine)return alert("Mất mạng!");if(!coQuyen){if(confirm("Cấp toàn quyền điều khiển thiết bị cho F.M.C.P.?")){coQuyen=true;localStorage.setItem("fmcp_perm","true");capNhatQuyen();const m="F.M.C.P.: Đã nhận quyền điều khiển!";hienTin(m,"ai");if(tuDongDoc)docThanhTieng(m)}}else{coQuyen=false;localStorage.setItem("fmcp_perm","false");capNhatQuyen();hienTin("F.M.C.P.: Đã khóa quyền.","ai")}}
+function doiApiKey(){const k=prompt("Dán mã API Key của ngài:",API_KEY);if(k&&k.trim()){API_KEY=k.trim();localStorage.setItem("fmcp_api_key",API_KEY);hienTin("F.M.C.P.: Đã lưu mã khóa!","ai")}}
+if(lichSu.length>0)lichSu.forEach(i=>hienTin(i.parts[0].text,i.role==="user"?"user":"ai"));else hienTin("F.M.C.P.: Chào mừng ngài! Hệ thống đã sẵn sàng.","ai");
+if(!API_KEY)setTimeout(doiApiKey,500);
+function doiNgonNgu(){lang=lang==="VI"?"EN":"VI";document.getElementById("btn-lang").innerText=lang;const m=lang==="VI"?"F.M.C.P.: Đã chuyển Tiếng Việt.":"F.M.C.P.: Switched to English, Boss.";hienTin(m,"ai");if(tuDongDoc)docThanhTieng(m)}
+function xoaKyUc(){localStorage.removeItem("ky_uc_fmcp");lichSu=[];chatBox.innerHTML="";hienTin("F.M.C.P.: Đã xóa toàn bộ ký ức!","ai")}
+function thucThi(mode,cmd,param,rep){if(!coQuyen)return hienTin("F.M.C.P.: Lệnh bị chặn vì chưa bật 'Quyền'.","sys");if(mode==="ASK"&&!confirm("F.M.C.P. xin phép đề xuất:\n👉 "+cmd+": "+param+"\n\nCho phép không?"))return hienTin("F.M.C.P.: Đã hủy thao tác.","ai");const q=encodeURIComponent(param),yt="www.youtube"+".com",gg="www.google"+".com";if(cmd==="OPEN_URL")window.location.href=param;else if(cmd==="SEARCH_WEB")window.location.href="https://"+gg+"/search?q="+q;else if(cmd==="SEARCH_YT")window.location.href="https://"+yt+"/results?search_query="+q;else if(cmd==="OPEN_MAP")window.location.href="https://"+gg+"/maps/search/"+q;else if(cmd==="CALL")window.location.href="tel:"+param.replace(/\s+/g,"");else if(cmd==="VIBRATE"&&navigator.vibrate)navigator.vibrate([300,100,300]);else if(cmd==="SPEAK")docThanhTieng(rep)}
+async function guiTin(){if(!API_KEY)return doiApiKey();if(!navigator.onLine)return hienTin("[LỖI MẠNG]: Đang ngoại tuyến.","sys");const inp=document.getElementById("user-input"),txt=inp.value.trim();if(!txt)return;hienTin(txt,"user");inp.value="";lichSu.push({role:"user",parts:[{text:txt}]});const luat="Luật lệnh: Hễ người dùng yêu cầu hành động (mở youtube, bật bài hát, tìm kiếm, chỉ đường, gọi, rung, đọc to...), BẮT BUỘC dùng EXEC để chạy ngay không hỏi. CHỈ dùng ASK khi bạn tự ý đề xuất. Cuối câu chèn 1 thẻ [EXEC:LỆNH|tham_số] hoặc [ASK:LỆNH|tham_số]: SEARCH_YT|tên bài, SEARCH_WEB|từ khóa, OPEN_URL|https://..., OPEN_MAP|địa điểm, CALL|số đt, VIBRATE|on, SPEAK|on.";const sys=lang==="VI"?"Bạn tên F.M.C.P., trợ lý AI trung thành tuyệt đối, luôn gọi người dùng là 'Ngài', trả lời ngắn gọn tự nhiên tiếng Việt có dấu để đọc thành tiếng. "+luat:"You are F.M.C.P., ultra-loyal AI assistant, call user 'Boss', answer concisely in English. "+luat;const host="generativelanguage"+".googleapis.com";try{const r=await fetch("https://"+host+"/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:lichSu.slice(-40)})});const d=await r.json(),raw=d.candidates[0].content.parts.map(p=>p.thought?"":p.text).join(""),m=raw.match(/(EXEC|ASK):([A-Z_]+)\|([^]+)]/),rep=raw.replace(/(EXEC|ASK):[^]+]/g,"").trim();hienTin("F.M.C.P.: "+rep,"ai");lichSu.push({role:"model",parts:[{text:rep}]});localStorage.setItem("ky_uc_fmcp",JSON.stringify(lichSu.slice(-40)));const sauKhiDoc=()=>{if(ngheGoi)khoiDongLaiMic();if(m)setTimeout(()=>thucThi(m[1],m[2],m[3].trim(),rep),300)};if(tuDongDoc&&(!m||m[2]!=="SPEAK"))docThanhTieng(rep,sauKhiDoc);else sauKhiDoc()}catch(e){hienTin("F.M.C.P. [LỖI]: Kiểm tra mạng hoặc API Key.","ai");lichSu.pop();if(ngheGoi)khoiDongLaiMic()}}
