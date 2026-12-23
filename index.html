@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>F.M.C.P. AI System</title>
 <link rel="manifest" href="manifest.json">
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=3');}</script>
 <style>
   body { background: #0d1117; color: #c9d1d9; font-family: sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
   header { background: #161b22; padding: 10px 12px; font-weight: bold; color: #58a6ff; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
@@ -28,7 +28,7 @@
 </head>
 <body>
 <header>
-  <span>F.M.C.P. v2.9</span>
+  <span>F.M.C.P. v3.0</span>
   <div style="display:flex;gap:5px">
     <button onclick="doiNgonNgu()" id="btn-lang">VI</button>
     <button class="gray" onclick="doiApiKey()">API Key</button>
@@ -57,11 +57,11 @@ let tuDongDoc = localStorage.getItem("fmcp_voice") === "true";
 let ngheGoi = false;
 let daDanhThuc = false;
 let dangNoi = false;
-let lichSu = [];
+let lichSu = new Array();
 try {
   const raw = localStorage.getItem("ky_uc_fmcp");
   if (raw) lichSu = JSON.parse(raw);
-} catch (e) { lichSu = []; }
+} catch (e) { lichSu = new Array(); }
 const chatBox = document.getElementById("chat-box");
 
 function hienTin(t, s) {
@@ -269,7 +269,7 @@ if (tuDongDoc) docThanhTieng(m);
 }
 function xoaKyUc() {
 localStorage.removeItem("ky_uc_fmcp");
-lichSu = [];
+lichSu = new Array();
 chatBox.innerHTML = "";
 hienTin("F.M.C.P.: Đã xóa toàn bộ ký ức!", "ai");
 }
@@ -297,7 +297,7 @@ const txt = inp.value.trim();
 if (!txt) return;
 hienTin(txt, "user");
 inp.value = "";
-lichSu.push({ role: "user", parts: [{ text: txt }] });
+lichSu.push({ role: "user", parts: new Array({ text: txt }) });
 const luat = "Luật lệnh: Hễ người dùng yêu cầu hành động (mở youtube, bật bài hát, tìm kiếm, chỉ đường, gọi, rung, đọc to...), BẮT BUỘC dùng EXEC để chạy ngay không hỏi. CHỈ dùng ASK khi bạn tự ý đề xuất. Cuối câu chèn 1 thẻ [EXEC:LỆNH|tham_số] hoặc [ASK:LỆNH|tham_số]: SEARCH_YT|tên bài, SEARCH_WEB|từ khóa, OPEN_URL|https://..., OPEN_MAP|địa điểm, CALL|số đt, VIBRATE|on, SPEAK|on.";
 const sys = lang === "VI" ? "Bạn tên F.M.C.P., trợ lý AI trung thành tuyệt đối, luôn gọi người dùng là 'Ngài', trả lời ngắn gọn tự nhiên tiếng Việt có dấu để đọc thành tiếng. " + luat : "You are F.M.C.P., ultra-loyal AI assistant, call user 'Boss', answer concisely in English. " + luat;
 const host = "generativelanguage" + ".googleapis.com";
@@ -305,14 +305,14 @@ try {
 const r = await fetch("https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ system_instruction: { parts: [{ text: sys }] }, contents: lichSu.slice(-40) })
+body: JSON.stringify({ system_instruction: { parts: new Array({ text: sys }) }, contents: lichSu.slice(-40) })
 });
 const d = await r.json();
 const raw = d.candidates.at(0).content.parts.map(p => p.thought ? "" : p.text).join("");
-const m = raw.match(/(EXEC|ASK):([A-Z_]+)\|([^]+)]/);
-const rep = raw.replace(/(EXEC|ASK):[^]+]/g, "").trim();
+const m = raw.match(/([A-Z]+):([A-Z_]+)\|([^]+)]/);
+const rep = raw.replace(/[A-Z]+:[^]+]/g, "").trim();
 hienTin("F.M.C.P.: " + rep, "ai");
-lichSu.push({ role: "model", parts: [{ text: rep }] });
+lichSu.push({ role: "model", parts: new Array({ text: rep }) });
 localStorage.setItem("ky_uc_fmcp", JSON.stringify(lichSu.slice(-40)));
 const sauKhiDoc = () => {
 if (ngheGoi) setTimeout(khoiDongLaiMic, 600);
