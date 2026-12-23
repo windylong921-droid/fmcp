@@ -49,7 +49,7 @@
 <script>
   let API_KEY = localStorage.getItem("fmcp_api_key") || "";
   let lang = "VI";
-  let coQuyenThietBi = false;
+  let coQuyenThietBi = localStorage.getItem("fmcp_perm") === "true";
   let lichSu = JSON.parse(localStorage.getItem("ky_uc_fmcp") || "[]");
   const chatBox = document.getElementById("chat-box");
 
@@ -61,22 +61,35 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // Giam sat trang thai mang thoi gian thuc -> Tu dong khoa quyen khi mat mang
+  function capNhatGiaoDienQuyen() {
+    const permBtn = document.getElementById("btn-perm");
+    if (!navigator.onLine) {
+      coQuyenThietBi = false;
+      localStorage.setItem("fmcp_perm", "false");
+      permBtn.innerText = "Quyền thiết bị: ĐÃ NGẮT (MẤT MẠNG)";
+      permBtn.className = "danger";
+    } else if (coQuyenThietBi) {
+      permBtn.innerText = "Quyền thiết bị: ĐÃ CẤP QUYỀN";
+      permBtn.className = "";
+    } else {
+      permBtn.innerText = "Quyền thiết bị: ĐANG KHÓA";
+      permBtn.className = "warn";
+    }
+  }
+
   function capNhatMang() {
     const netEl = document.getElementById("net-status");
-    const permBtn = document.getElementById("btn-perm");
     if (navigator.onLine) {
       netEl.innerText = "● Mạng: Trực tuyến";
       netEl.style.color = "#3fb950";
+      capNhatGiaoDienQuyen();
     } else {
       netEl.innerText = "● Mạng: MẤT KẾT NỐI";
       netEl.style.color = "#f85149";
       if (coQuyenThietBi) {
-        coQuyenThietBi = false;
-        permBtn.innerText = "Quyền thiết bị: ĐÃ NGẮT (MẤT MẠNG)";
-        permBtn.className = "danger";
         hienTin("[HỆ THỐNG BẢO MẬT]: Mất kết nối mạng! Đã tự động thu hồi toàn bộ quyền điều khiển thiết bị.", "sys");
       }
+      capNhatGiaoDienQuyen();
     }
   }
   window.addEventListener("online", capNhatMang);
@@ -88,18 +101,17 @@
       alert("Không có kết nối mạng! Không thể cấp quyền điều khiển thiết bị.");
       return;
     }
-    const permBtn = document.getElementById("btn-perm");
     if (!coQuyenThietBi) {
-      if (confirm("Ngài có đồng ý cấp quyền cho F.M.C.P. điều khiển các tác vụ trên thiết bị này không?")) {
+      if (confirm("Ngài có đồng ý cấp toàn quyền cho F.M.C.P. thực thi các mệnh lệnh trực tiếp trên thiết bị này không?")) {
         coQuyenThietBi = true;
-        permBtn.innerText = "Quyền thiết bị: ĐÃ CẤP QUYỀN";
-        permBtn.className = "";
-        hienTin("F.M.C.P.: Đã nhận quyền điều khiển thiết bị này, thưa ngài!", "ai");
+        localStorage.setItem("fmcp_perm", "true");
+        capNhatGiaoDienQuyen();
+        hienTin("F.M.C.P.: Đã nhận quyền điều khiển thiết bị này. Mọi mệnh lệnh của ngài sẽ được thi hành ngay lập tức!", "ai");
       }
     } else {
       coQuyenThietBi = false;
-      permBtn.innerText = "Quyền thiết bị: ĐANG KHÓA";
-      permBtn.className = "warn";
+      localStorage.setItem("fmcp_perm", "false");
+      capNhatGiaoDienQuyen();
       hienTin("F.M.C.P.: Đã khóa quyền điều khiển thiết bị theo lệnh ngài.", "ai");
     }
   }
@@ -133,20 +145,24 @@
     hienTin(lang === "VI" ? "F.M.C.P.: Đã xóa toàn bộ ký ức theo lệnh ngài!" : "F.M.C.P.: Memory cleared, Boss!", "ai");
   }
 
-  // Bo thuc thi lenh tren thiet bi sau khi xin phep
-  function thucThiLenh(cmd, param, replyText) {
+  function thucThiLenh(mode, cmd, param, replyText) {
     if (!coQuyenThietBi) {
-      hienTin("F.M.C.P.: Lệnh điều khiển bị chặn vì ngài chưa bật 'Quyền thiết bị' ở thanh trên.", "sys");
+      hienTin("F.M.C.P.: Lệnh bị chặn vì ngài chưa bật 'Quyền thiết bị' ở thanh trên.", "sys");
       return;
     }
-    if (!confirm(`F.M.C.P. xin phép thực thi lệnh:\n👉 ${cmd}: ${param}\n\nNgài có cho phép không?`)) {
-      hienTin("F.M.C.P.: Đã hủy lệnh theo quyết định của ngài.", "ai");
-      return;
+    // Neu AI tu de xuat (ASK) -> Bat buoc xin phep. Neu nguoi dung ra lenh (EXEC) -> Chay luon!
+    if (mode === "ASK") {
+      if (!confirm(`F.M.C.P. xin phép ngài tự thực hiện hành động đề xuất:\n👉 ${cmd}: ${param}\n\nNgài có cho phép không?`)) {
+        hienTin("F.M.C.P.: Đã hủy thao tác đề xuất theo ý ngài.", "ai");
+        return;
+      }
     }
-    if (cmd === "OPEN_URL") window.open(param, "_blank");
-    else if (cmd === "SEARCH_WEB") window.open("https://google.com" + encodeURIComponent(param), "_blank");
-    else if (cmd === "SEARCH_YT") window.open("https://youtube.com" + encodeURIComponent(param), "_blank");
-    else if (cmd === "OPEN_MAP") window.open("https://google.com" + encodeURIComponent(param), "_blank");
+
+    const q = encodeURIComponent(param);
+    if (cmd === "OPEN_URL") window.location.href = param;
+    else if (cmd === "SEARCH_WEB") window.location.href = "https://google.com" + q;
+    else if (cmd === "SEARCH_YT") window.location.href = "https://youtube.com" + q;
+    else if (cmd === "OPEN_MAP") window.location.href = "https://google.com" + q;
     else if (cmd === "CALL") window.location.href = "tel:" + param.replace(/\s+/g, "");
     else if (cmd === "VIBRATE" && navigator.vibrate) navigator.vibrate([300, 100, 300]);
     else if (cmd === "SPEAK" && "speechSynthesis" in window) {
@@ -170,17 +186,20 @@
     input.value = "";
     lichSu.push({ role: "user", parts: [{ text: text }] });
 
-    const luatLenh = `Nếu người dùng yêu cầu thực hiện hành động trên điện thoại, hãy trả lời ngắn gọn và chèn ĐÚNG 1 thẻ lệnh ở cuối câu theo định dạng sau:
-- Mở trang web bất kỳ: [CMD:OPEN_URL|https://...]
-- Tìm kiếm Google: [CMD:SEARCH_WEB|từ khóa]
-- Mở/Tìm trên YouTube: [CMD:SEARCH_YT|từ khóa]
-- Tìm đường/Bản đồ: [CMD:OPEN_MAP|địa điểm]
-- Gọi điện thoại: [CMD:CALL|số điện thoại]
-- Rung điện thoại: [CMD:VIBRATE|on]
-- Đọc to câu trả lời: [CMD:SPEAK|on]`;
+    const luatLenh = `Quy tắc điều khiển thiết bị:
+1. Nếu người dùng TRỰC TIẾP ra lệnh thực hiện hành động (ví dụ: mở youtube, bật bài hát, tìm đường, gọi điện, mở web...), dùng chế độ EXEC để làm ngay không cần hỏi lại.
+2. Nếu người dùng KHÔNG ra lệnh mà bạn TỰ Ý đề xuất thực hiện hành động trên máy để hỗ trợ thêm, dùng chế độ ASK để xin phép trước.
+Chèn ĐÚNG 1 thẻ lệnh ở cuối câu theo cú pháp [CHẾ_ĐỘ:TÊN_LỆNH|tham_số]:
+- Mở/Bật bài hát hoặc video trên YouTube: [EXEC:SEARCH_YT|tên bài hát hoặc từ khóa] (hoặc ASK nếu tự đề xuất)
+- Tìm kiếm Google: [EXEC:SEARCH_WEB|từ khóa]
+- Mở trang web: [EXEC:OPEN_URL|https://...]
+- Tìm đường/Bản đồ: [EXEC:OPEN_MAP|địa điểm]
+- Gọi điện thoại: [EXEC:CALL|số điện thoại]
+- Rung điện thoại: [EXEC:VIBRATE|on]
+- Đọc to câu trả lời: [EXEC:SPEAK|on]`;
 
     const tinhCach = (lang === "VI")
-      ? `Bạn tên là F.M.C.P., một trợ lý AI thông minh, trung thành tuyệt đối. Luôn gọi người dùng là 'Ngài', trả lời ngắn gọn, sắc bén bằng tiếng Việt có dấu. ${luatLenh}`
+      ? `Bạn tên là F.M.C.P., trợ lý AI thông minh, trung thành tuyệt đối. Luôn gọi người dùng là 'Ngài', trả lời ngắn gọn, sắc bén bằng tiếng Việt có dấu. ${luatLenh}`
       : `Your name is F.M.C.P., a smart, ultra-loyal AI assistant. Always call the user 'Boss', answer concisely in English. ${luatLenh}`;
 
     const host = "generativelanguage" + ".googleapis.com";
@@ -198,22 +217,8 @@
       const data = await res.json();
       let rawReply = data.candidates[0].content.parts.map(p => p.thought ? "" : p.text).join("");
       
-      // Tach the lenh neu co
-      const match = rawReply.match(/\[CMD:([A-Z_]+)\|([^\]]+)\]/);
-      let cleanReply = rawReply.replace(/\[CMD:[^\]]+\]/g, "").trim();
+      const match = rawReply.match(/\[(EXEC|ASK):([A-Z_]+)\|([^\]]+)\]/);
+      let cleanReply = rawReply.replace(/\[(EXEC|ASK):[^\]]+\]/g, "").trim();
 
       hienTin("F.M.C.P.: " + cleanReply, "ai");
       lichSu.push({ role: "model", parts: [{ text: cleanReply }] });
-      localStorage.setItem("ky_uc_fmcp", JSON.stringify(lichSu.slice(-40)));
-
-      if (match) {
-        thucThiLenh(match[1], match[2].trim(), cleanReply);
-      }
-    } catch (e) {
-      hienTin("F.M.C.P. [LỖI KẾT NỐI]: Kiểm tra lại mạng hoặc mã API Key.", "ai");
-      lichSu.pop();
-    }
-  }
-</script>
-</body>
-</html>
