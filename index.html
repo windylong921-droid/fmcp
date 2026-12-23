@@ -26,7 +26,7 @@
 <body>
 
 <header>
-  <span>F.M.C.P.</span>
+  <span>F.M.C.P. v2.1</span>
   <div style="display:flex; gap:5px;">
     <button onclick="doiNgonNgu()" id="btn-lang">VI</button>
     <button class="gray" onclick="doiApiKey()">API Key</button>
@@ -150,19 +150,21 @@
       hienTin("F.M.C.P.: Lệnh bị chặn vì ngài chưa bật 'Quyền thiết bị' ở thanh trên.", "sys");
       return;
     }
-    // Neu AI tu de xuat (ASK) -> Bat buoc xin phep. Neu nguoi dung ra lenh (EXEC) -> Chay luon!
     if (mode === "ASK") {
-      if (!confirm(`F.M.C.P. xin phép ngài tự thực hiện hành động đề xuất:\n👉 ${cmd}: ${param}\n\nNgài có cho phép không?`)) {
+      if (!confirm("F.M.C.P. xin phép ngài tự thực hiện hành động đề xuất:\n👉 " + cmd + ": " + param + "\n\nNgài có cho phép không?")) {
         hienTin("F.M.C.P.: Đã hủy thao tác đề xuất theo ý ngài.", "ai");
         return;
       }
     }
 
     const q = encodeURIComponent(param);
+    const ytHost = "www.youtube" + ".com";
+    const ggHost = "www.google" + ".com";
+
     if (cmd === "OPEN_URL") window.location.href = param;
-    else if (cmd === "SEARCH_WEB") window.location.href = "https://google.com" + q;
-    else if (cmd === "SEARCH_YT") window.location.href = "https://youtube.com" + q;
-    else if (cmd === "OPEN_MAP") window.location.href = "https://google.com" + q;
+    else if (cmd === "SEARCH_WEB") window.location.href = "https://" + ggHost + "/search?q=" + q;
+    else if (cmd === "SEARCH_YT") window.location.href = "https://" + ytHost + "/results?search_query=" + q;
+    else if (cmd === "OPEN_MAP") window.location.href = "https://" + ggHost + "/maps/search/" + q;
     else if (cmd === "CALL") window.location.href = "tel:" + param.replace(/\s+/g, "");
     else if (cmd === "VIBRATE" && navigator.vibrate) navigator.vibrate([300, 100, 300]);
     else if (cmd === "SPEAK" && "speechSynthesis" in window) {
@@ -186,24 +188,24 @@
     input.value = "";
     lichSu.push({ role: "user", parts: [{ text: text }] });
 
-    const luatLenh = `Quy tắc điều khiển thiết bị:
-1. Nếu người dùng TRỰC TIẾP ra lệnh thực hiện hành động (ví dụ: mở youtube, bật bài hát, tìm đường, gọi điện, mở web...), dùng chế độ EXEC để làm ngay không cần hỏi lại.
-2. Nếu người dùng KHÔNG ra lệnh mà bạn TỰ Ý đề xuất thực hiện hành động trên máy để hỗ trợ thêm, dùng chế độ ASK để xin phép trước.
-Chèn ĐÚNG 1 thẻ lệnh ở cuối câu theo cú pháp [CHẾ_ĐỘ:TÊN_LỆNH|tham_số]:
-- Mở/Bật bài hát hoặc video trên YouTube: [EXEC:SEARCH_YT|tên bài hát hoặc từ khóa] (hoặc ASK nếu tự đề xuất)
-- Tìm kiếm Google: [EXEC:SEARCH_WEB|từ khóa]
-- Mở trang web: [EXEC:OPEN_URL|https://...]
-- Tìm đường/Bản đồ: [EXEC:OPEN_MAP|địa điểm]
-- Gọi điện thoại: [EXEC:CALL|số điện thoại]
-- Rung điện thoại: [EXEC:VIBRATE|on]
-- Đọc to câu trả lời: [EXEC:SPEAK|on]`;
+    const luatLenh = "Quy tắc điều khiển thiết bị:\n" +
+      "1. Hễ người dùng yêu cầu hoặc ra lệnh làm gì (mở youtube, bật bài hát, tìm kiếm, chỉ đường, gọi điện, rung, đọc to...), BẮT BUỘC dùng EXEC để thực thi ngay lập tức không hỏi lại.\n" +
+      "2. CHỈ dùng ASK khi người dùng KHÔNG hề yêu cầu hành động nào mà bạn tự ý đề xuất mở/chạy thêm.\n" +
+      "Chèn ĐÚNG 1 thẻ lệnh ở cuối câu theo cú pháp [EXEC:TÊN_LỆNH|tham_số] hoặc [ASK:TÊN_LỆNH|tham_số]:\n" +
+      "- Bật bài hát/video YouTube: [EXEC:SEARCH_YT|tên bài hát]\n" +
+      "- Tìm kiếm Google: [EXEC:SEARCH_WEB|từ khóa]\n" +
+      "- Mở trang web: [EXEC:OPEN_URL|https://...]\n" +
+      "- Tìm đường/Bản đồ: [EXEC:OPEN_MAP|địa điểm]\n" +
+      "- Gọi điện thoại: [EXEC:CALL|số điện thoại]\n" +
+      "- Rung điện thoại: [EXEC:VIBRATE|on]\n" +
+      "- Đọc to câu trả lời: [EXEC:SPEAK|on]";
 
     const tinhCach = (lang === "VI")
-      ? `Bạn tên là F.M.C.P., trợ lý AI thông minh, trung thành tuyệt đối. Luôn gọi người dùng là 'Ngài', trả lời ngắn gọn, sắc bén bằng tiếng Việt có dấu. ${luatLenh}`
-      : `Your name is F.M.C.P., a smart, ultra-loyal AI assistant. Always call the user 'Boss', answer concisely in English. ${luatLenh}`;
+      ? "Bạn tên là F.M.C.P., trợ lý AI thông minh, trung thành tuyệt đối. Luôn gọi người dùng là 'Ngài', trả lời ngắn gọn, sắc bén bằng tiếng Việt có dấu.\n" + luatLenh
+      : "Your name is F.M.C.P., a smart, ultra-loyal AI assistant. Always call the user 'Boss', answer concisely in English.\n" + luatLenh;
 
     const host = "generativelanguage" + ".googleapis.com";
-    const URL = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+    const URL = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
 
     try {
       const res = await fetch(URL, {
@@ -221,4 +223,13 @@ Chèn ĐÚNG 1 thẻ lệnh ở cuối câu theo cú pháp [CHẾ_ĐỘ:TÊN_L�
       let cleanReply = rawReply.replace(/\[(EXEC|ASK):[^\]]+\]/g, "").trim();
 
       hienTin("F.M.C.P.: " + cleanReply, "ai");
-      lichSu.push({ role: "model", parts: [{ text: cleanReply }] });
+lichSu.push({ role: "model", parts: [{ text: cleanReply }] });
+localStorage.setItem("ky_uc_fmcp", JSON.stringify(lichSu.slice(-40)));
+if (match) {
+setTimeout(() => thucThiLenh(match[1], match[2], match[3].trim(), cleanReply), 400);
+}
+} catch (e) {
+hienTin("F.M.C.P. [LỖI KẾT NỐI]: Kiểm tra lại mạng hoặc mã API Key.", "ai");
+lichSu.pop();
+}
+}
