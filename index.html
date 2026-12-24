@@ -8,7 +8,7 @@
 <script><script><script>;s.src=atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZWVyanNAMC41LjQvZGlzdC9wZWVyanMubWluLmpz").replace("0.5.4","1.5.4");document.head.appendChild(s);</script>
 ;s.src="https://cdn.jsdelivr"+".net/npm/peerjs@1.5.4/dist/peerjs.min.js";document.head.appendChild(s);</script>
 ('<scr'+'ipt src="https://unpkg.com"></scr'+'ipt>');</script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=12');</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=13');</script>
 <style>
 body{background:#0d1117;color:#c9d1d9;font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 header{background:#161b22;padding:10px;font-weight:bold;color:#00ff41;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center}
@@ -32,7 +32,7 @@ input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:
 </style>
 </head>
 <body>
-<header><span>F.M.C.P. v10.3</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
+<header><span>F.M.C.P. v10.4</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
 <div class="bar"><span id="net" style="color:#3fb950">● Online</span><div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button><button class="gray" onclick="openLink()">🔗 Thiết bị</button><button class="gray" onclick="openNote()">📝 Ghi chú</button>
 </div></div>
 <div id="chat"></div>
@@ -86,16 +86,25 @@ function setPC(){const u=prompt("Nhập địa chỉ Trạm PC Windows:",PC_URL)
 async function openLink(){
   if(!P)return add("Chưa bật 'Quyền'.","sys");
   document.getElementById("link-ov").style.display="flex";
-  if(!PC_CONN){
-    PC_CONN=new RTCPeerConnection({iceServers:new Array({urls:"stun:stun.l.google"+".com:19302"})}
-);
-    DC=PC_CONN.createDataChannel("fmcp");
-    setupDC(DC);
-    PC_CONN.ondatachannel=e=>setupDC(e.channel);
-    PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
-    const offer=await PC_CONN.createOffer();
-    await PC_CONN.setLocalDescription(offer);
-    PC_CONN.onicecandidate=e=>{if(!e.candidate)document.getElementById("my-peer-id").innerText=btoa(JSON.stringify(PC_CONN.localDescription))};
+  const box=document.getElementById("my-peer-id");
+  try{
+    if(!PC_CONN){
+      box.innerText="Đang khởi tạo kênh...";
+      PC_CONN=new RTCPeerConnection({iceServers:[]});
+      DC=PC_CONN.createDataChannel("fmcp");
+      setupDC(DC);
+      PC_CONN.ondatachannel=e=>setupDC(e.channel);
+      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
+      const offer=await PC_CONN.createOffer();
+      await PC_CONN.setLocalDescription(offer);
+      setTimeout(()=>{
+        if(PC_CONN&&PC_CONN.localDescription){
+          box.innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
+        }
+      },300);
+    }
+  }catch(err){
+    box.innerText="Lỗi: "+err.message;
   }
 }
 async function connectPeer(){
