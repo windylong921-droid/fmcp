@@ -129,13 +129,28 @@ async function connectPeer(){
 function setupDC(ch){
   DC=ch;
   DC.onopen=()=>{document.getElementById("link-st").innerText="● Đã ghép đôi P2P thành công!";document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã kết nối 2 thiết bị!","sys")};
-  DC.onmessage=e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};
+ DC.onmessage=async e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);if(d.vidOffer){if(confirm("Thiết bị kia đang phát màn hình cho ngài xem. Mở ngay?")){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidOffer)))));const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>DC.send(JSON.stringify({vidAns:btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))})),300)}return}if(d.vidAns){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidAns)))));return}add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};
   DC.onclose=()=>dropPeer();
 }
 function dropPeer(){if(PC_CONN){PC_CONN.close();PC_CONN=null;DC=null}document.getElementById("link-st").innerText="● Đã ngắt kết nối";document.getElementById("link-st").style.color="#f85149"}
 async function scanBLE(){if(!navigator.bluetooth)return alert("Không hỗ trợ Bluetooth.");try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true});add("[BLE]: Đã nối "+dev.name,"sys")}catch(e){add("[BLE]: Đã hủy.","sys")}}
-async function shareScreen(){if(!PC_CONN||!DC||DC.readyState!=="open")return alert("Cần ghép đôi P2P trước!");if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");if(!confirm("Cho phép thiết bị kia xem màn hình của bạn?"))return;try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});s.getTracks().forEach(t=>PC_CONN.addTrack(t,s));const offer=await PC_CONN.createOffer();await PC_CONN.setLocalDescription(offer);add("[P2P]: Đang phát màn hình...","sys")}catch(e){add("[P2P]: Đã hủy.","sys")}}
-function stopWatchScr(){document.getElementById("scr-ov").style.display="none";const v=document.getElementById("scr-vid");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}}
+async function shareScreen(){
+  if(!PC_CONN||!DC||DC.readyState!=="open")return alert("Cần ghép đôi P2P trước!");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");
+  if(!confirm("Cho phép thiết bị kia xem màn hình của bạn?"))return;
+  try{
+    const s=await navigator.mediaDevices.getDisplayMedia({video:true});
+    s.getTracks().forEach(t=>PC_CONN.addTrack(t,s));
+    const offer=await PC_CONN.createOffer();
+    await PC_CONN.setLocalDescription(offer);
+    setTimeout(()=>{
+      const vidCode=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
+      DC.send(JSON.stringify({vidOffer:vidCode}));
+      add("[P2P]: Đang phát màn hình sang thiết bị kia...","sys");
+    },300);
+    s.getVideoTracks()[0].onended=()=>add("[P2P]: Đã dừng chia sẻ màn hình.","sys");
+  }catch(e){add("[P2P]: Đã hủy chia sẻ.","sys")}
+}
 addEventListener("offline",dropPeer);
 const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST",PC_URL+"/cmd");x.setRequestHeader("Content-Type","application/json");x.onload=()=>add("[PC]: Đã chạy "+p,"sys");x.onerror=()=>add("[PC LỖI]: Không kết nối được PC!","sys");x.send(JSON.stringify({cmd:p}));return}if(DC&&DC.readyState==="open"&&confirm("Gửi lệnh ["+c+"] sang thiết bị kia?")){DC.send(JSON.stringify({cmd:c,param:p,txt:r}));add("[P2P]: Đã gửi "+c,"sys");return}baseRun(m,c,p,r)};
 </script>
