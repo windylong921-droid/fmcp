@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>F.M.C.P.</title>
 <link rel="manifest" href="manifest.json">
-<script><script><script>const s=document.createElement("script");s.src=atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZWVyanNAMC41LjQvZGlzdC9wZWVyanMubWluLmpz").replace("0.5.4","1.5.4");document.head.appendChild(s);</script>
+<script><script><script>;s.src=atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9wZWVyanNAMC41LjQvZGlzdC9wZWVyanMubWluLmpz").replace("0.5.4","1.5.4");document.head.appendChild(s);</script>
 ;s.src="https://cdn.jsdelivr"+".net/npm/peerjs@1.5.4/dist/peerjs.min.js";document.head.appendChild(s);</script>
 ('<scr'+'ipt src="https://unpkg.com"></scr'+'ipt>');</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=12');</script>
@@ -77,21 +77,57 @@ function snapCam(){IMG64=grabFrame();document.getElementById("cam-sub").innerTex
 function toggleLiveCam(){LIVECAM=!LIVECAM;const b=document.getElementById("b-livecam"),st=document.getElementById("cam-st");if(LIVECAM){b.innerText="👁️ Live Cam: BẬT";b.className="live";st.innerText="● LIVESTREAM THỊ GIÁC ĐANG BẬT";mMic()}else{b.innerText="👁️ Live Cam: TẮT";b.className="warn";st.innerText="● CAMERA SẴN SÀNG"}}
 function send(){if(!K)return dKey();if(!navigator.onLine)return add("Mất mạng.","sys");const i=document.getElementById("inp"),t=i.value.trim();if(!t&&!IMG64)return;if(LIVECAM&&!IMG64)IMG64=grabFrame();const txt=t||"Xem hình ảnh này";add(IMG64?"🖼️ "+txt:txt,"user");sOrb("","Ngài: "+txt,"ĐANG PHÂN TÍCH...");document.getElementById("cam-sub").innerText="Đang quan sát & suy nghĩ...";i.value="";const parts=new Array({text:txt});if(IMG64){parts.push({inline_data:{mime_type:"image/jpeg",data:IMG64}});IMG64=""}H.push({role:"user",parts:new Array({text:txt})});const sys=(L==="VI"?"Bạn là F.M.C.P., AI nam trung thành, gọi người dùng là 'Ngài', trả lời ngắn gọn tự nhiên. ":"You are F.M.C.P., loyal male AI, call user 'Boss', concise. ")+"Nếu có hình ảnh kèm theo, hãy mô tả hoặc trả lời chính xác những gì bạn nhìn thấy qua camera/ảnh. KHÔNG tự đề xuất tìm kiếm khi hỏi đáp thường. Chỉ thêm ##EXEC;LỆNH;tham_số## khi ra lệnh trực tiếp (OPEN_TT, SEARCH_YT, SEARCH_WEB, OPEN_URL, OPEN_MAP, CALL, VIBRATE, SPEAK, NOTE, PC).",u="https://generativelanguage."+"googleapis"+".com/v1beta/models/gemini-2.5-flash:generateContent?key="+K,x=new XMLHttpRequest();x.open("POST",u);x.setRequestHeader("Content-Type","application/json");x.onload=()=>{try{const d=JSON.parse(x.responseText),raw=d.candidates.at(0).content.parts.map(p=>p.thought?"":p.text).join(""),m=raw.match(/##(EXEC|ASK);([A-Z_]+);(.+?)##/),rep=raw.replace(/##.+?##/g,"").trim();add("F.M.C.P.: "+rep,"ai");document.getElementById("cam-sub").innerText=rep;H.push({role:"model",parts:new Array({text:rep})});localStorage.setItem("ky_uc_fmcp",JSON.stringify(H.slice(-40)));const af=()=>{if(W||ORB||LIVECAM)setTimeout(sMic,500);if(m)setTimeout(()=>run(m.at(1),m.at(2),m.at(3).trim(),rep),300)};if(V&&(!m||m.at(2)!=="SPEAK"))say(rep,af);else{sOrb("",rep,"SẴN SÀNG");af()}}catch(e){add("F.M.C.P. LỖI: Kiểm tra Key/Mạng.","ai");H.pop()}};x.send(JSON.stringify({system_instruction:{parts:new Array({text:sys})},tools:[{google_search:{}}],
 contents:H.slice(-40,-1).concat(new Array({role:"user",parts:parts}))}))}
-let PEER=null,CONN=null,NOTES=JSON.parse(localStorage.getItem("fmcp_notes")||"[]"),PC_URL=localStorage.getItem("fmcp_pc")||"";
+let PC_CONN=null,DC=null,NOTES=JSON.parse(localStorage.getItem("fmcp_notes")||"[]"),PC_URL=localStorage.getItem("fmcp_pc")||"";
 function openNotes(){document.getElementById("note-ov").style.display="flex";renderNotes()}
 function addNote(){const v=document.getElementById("note-inp").value.trim();if(!v)return;NOTES.push(v);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));document.getElementById("note-inp").value="";renderNotes()}
 function delNote(idx){NOTES.splice(idx,1);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));renderNotes()}
 function renderNotes(){const l=document.getElementById("note-list");l.innerHTML=NOTES.length?NOTES.map((n,i)=>'<div style="background:#161b22;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center"><span>📌 '+n+'</span><button class="danger" onclick="delNote('+i+')">Xóa</button></div>').join(""):'<div style="color:#8b949e">Chưa có ghi chú nào.</div>'}
 function setPC(){const u=prompt("Nhập địa chỉ Trạm PC Windows:",PC_URL);if(u!==null){PC_URL=u.trim();localStorage.setItem("fmcp_pc",PC_URL);add(PC_URL?"[PC]: Đã lưu "+PC_URL:"[PC]: Đã ngắt PC.","sys")}}
-function openLink(){if(!P)return add("Chưa bật 'Quyền'.","sys");document.getElementById("link-ov").style.display="flex";if(typeof Peer==="undefined"){document.getElementById("my-peer-id").innerText="Đang tải thư viện, bấm mở lại!";return}if(!PEER){const myId="FMCP-"+Math.floor(1000+Math.random()*9000);document.getElementById("my-peer-id").innerText=myId;PEER=new Peer(myId);PEER.on("error",e=>document.getElementById("link-st").innerText="● Lỗi P2P: "+e.type);PEER.on("connection",c=>{if(confirm("Thiết bị ["+c.peer+"] xin ghép đôi. Đồng ý?")){CONN=c;setupConn()}else c.close()});PEER.on("call",call=>{if(confirm("Thiết bị ["+call.peer+"] muốn chia sẻ màn hình. Đồng ý nhận?")){call.answer();call.on("stream",st=>{document.getElementById("scr-vid").srcObject=st;document.getElementById("scr-ov").style.display="flex"})}else call.close()})}}
-function connectPeer(){const tid=document.getElementById("target-id").value.trim();if(!tid||!PEER)return alert("Nhập đúng mã ID!");CONN=PEER.connect(tid);setupConn()}
-function setupConn(){CONN.on("open",()=>{document.getElementById("link-st").innerText="● Đã nối: "+CONN.peer;document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã nối "+CONN.peer,"sys")});CONN.on("data",d=>{if(!P||!navigator.onLine)return;add("["+CONN.peer+"]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)});CONN.on("close",()=>dropPeer())}
-function dropPeer(){if(CONN){CONN.close();CONN=null}document.getElementById("link-st").innerText="● Đã ngắt";document.getElementById("link-st").style.color="#f85149"}
+async function openLink(){
+  if(!P)return add("Chưa bật 'Quyền'.","sys");
+  document.getElementById("link-ov").style.display="flex";
+  if(!PC_CONN){
+    PC_CONN=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});
+    DC=PC_CONN.createDataChannel("fmcp");
+    setupDC(DC);
+    PC_CONN.ondatachannel=e=>setupDC(e.channel);
+    PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams[0];document.getElementById("scr-ov").style.display="flex"};
+    const offer=await PC_CONN.createOffer();
+    await PC_CONN.setLocalDescription(offer);
+    PC_CONN.onicecandidate=e=>{if(!e.candidate)document.getElementById("my-peer-id").innerText=btoa(JSON.stringify(PC_CONN.localDescription))};
+  }
+}
+async function connectPeer(){
+  const raw=document.getElementById("target-id").value.trim();
+  if(!raw)return alert("Dán mã kết nối từ máy kia vào!");
+  try{
+    const desc=JSON.parse(atob(raw));
+    if(!PC_CONN){
+      PC_CONN=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});
+      PC_CONN.ondatachannel=e=>setupDC(e.channel);
+      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams[0];document.getElementById("scr-ov").style.display="flex"};
+    }
+    await PC_CONN.setRemoteDescription(desc);
+    if(desc.type==="offer"){
+      if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();
+      const ans=await PC_CONN.createAnswer();
+      await PC_CONN.setLocalDescription(ans);
+      PC_CONN.onicecandidate=e=>{if(!e.candidate){document.getElementById("my-peer-id").innerText=btoa(JSON.stringify(PC_CONN.localDescription));alert("Đã tạo mã Phản Hồi! Ngài hãy copy mã mới ở ô trên dán ngược lại máy 1 để hoàn tất.")}};
+    }
+  }catch(e){alert("Mã kết nối chưa hợp lệ!")}
+}
+function setupDC(ch){
+  DC=ch;
+  DC.onopen=()=>{document.getElementById("link-st").innerText="● Đã ghép đôi P2P thành công!";document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã kết nối 2 thiết bị!","sys")};
+  DC.onmessage=e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};
+  DC.onclose=()=>dropPeer();
+}
+function dropPeer(){if(PC_CONN){PC_CONN.close();PC_CONN=null;DC=null}document.getElementById("link-st").innerText="● Đã ngắt kết nối";document.getElementById("link-st").style.color="#f85149"}
 async function scanBLE(){if(!navigator.bluetooth)return alert("Không hỗ trợ Bluetooth.");try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true});add("[BLE]: Đã nối "+dev.name,"sys")}catch(e){add("[BLE]: Đã hủy.","sys")}}
-async function shareScreen(){if(!CONN||!CONN.open)return alert("Cần ghép đôi P2P trước!");if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");if(!confirm("Cho phép ["+CONN.peer+"] xem màn hình của bạn?"))return;try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});PEER.call(CONN.peer,s);add("[P2P]: Đang chia sẻ màn hình...","sys");s.getVideoTracks()[0].onended=()=>add("[P2P]: Đã dừng chia sẻ.","sys")}catch(e){add("[P2P]: Đã hủy.","sys")}}
+async function shareScreen(){if(!PC_CONN||!DC||DC.readyState!=="open")return alert("Cần ghép đôi P2P trước!");if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");if(!confirm("Cho phép thiết bị kia xem màn hình của bạn?"))return;try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});s.getTracks().forEach(t=>PC_CONN.addTrack(t,s));const offer=await PC_CONN.createOffer();await PC_CONN.setLocalDescription(offer);add("[P2P]: Đang phát màn hình...","sys")}catch(e){add("[P2P]: Đã hủy.","sys")}}
 function stopWatchScr(){document.getElementById("scr-ov").style.display="none";const v=document.getElementById("scr-vid");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}}
 addEventListener("offline",dropPeer);
-const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST",PC_URL+"/cmd");x.setRequestHeader("Content-Type","application/json");x.onload=()=>add("[PC]: Đã chạy "+p,"sys");x.onerror=()=>add("[PC LỖI]: Không kết nối được PC!","sys");x.send(JSON.stringify({cmd:p}));return}if(CONN&&CONN.open&&confirm("Gửi lệnh ["+c+"] sang thiết bị ("+CONN.peer+")?")){CONN.send({cmd:c,param:p,txt:r});add("[P2P -> "+CONN.peer+"]: Đã gửi "+c,"sys");return}baseRun(m,c,p,r)};
+const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST",PC_URL+"/cmd");x.setRequestHeader("Content-Type","application/json");x.onload=()=>add("[PC]: Đã chạy "+p,"sys");x.onerror=()=>add("[PC LỖI]: Không kết nối được PC!","sys");x.send(JSON.stringify({cmd:p}));return}if(DC&&DC.readyState==="open"&&confirm("Gửi lệnh ["+c+"] sang thiết bị kia?")){DC.send(JSON.stringify({cmd:c,param:p,txt:r}));add("[P2P]: Đã gửi "+c,"sys");return}baseRun(m,c,p,r)};
 </script>
 </body>
 </html>
