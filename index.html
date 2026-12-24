@@ -87,11 +87,12 @@ async function openLink(){
   if(!P)return add("Chưa bật 'Quyền'.","sys");
   document.getElementById("link-ov").style.display="flex";
   if(!PC_CONN){
-    PC_CONN=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});
+    PC_CONN=new RTCPeerConnection({iceServers:new Array({urls:"stun:stun.l.google"+".com:19302"})}
+);
     DC=PC_CONN.createDataChannel("fmcp");
     setupDC(DC);
     PC_CONN.ondatachannel=e=>setupDC(e.channel);
-    PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams[0];document.getElementById("scr-ov").style.display="flex"};
+    PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
     const offer=await PC_CONN.createOffer();
     await PC_CONN.setLocalDescription(offer);
     PC_CONN.onicecandidate=e=>{if(!e.candidate)document.getElementById("my-peer-id").innerText=btoa(JSON.stringify(PC_CONN.localDescription))};
