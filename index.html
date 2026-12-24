@@ -151,7 +151,7 @@ async function shareScreen(){
   }catch(e){add("[P2P]: Đã hủy chia sẻ.","sys")}
 }
 addEventListener("offline",dropPeer);
-const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST",PC_URL+"/cmd");x.setRequestHeader("Content-Type","application/json");x.onload=()=>add("[PC]: Đã chạy "+p,"sys");x.onerror=()=>add("[PC LỖI]: Không kết nối được PC!","sys");x.send(JSON.stringify({cmd:p}));return}if(DC&&DC.readyState==="open"&&confirm("Gửi lệnh ["+c+"] sang thiết bị kia?")){DC.send(JSON.stringify({cmd:c,param:p,txt:r}));add("[P2P]: Đã gửi "+c,"sys");return}baseRun(m,c,p,r)};
+const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST","https://api.groq"+".com/openai/v1/chat/completions");x.setRequestHeader("Content-Type","application/json");x.setRequestHeader("Authorization","Bearer "+K);
 </script>
 </body>
 </html>
