@@ -29,7 +29,7 @@ input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:
 </style>
 </head>
 <body>
-<header><span>F.M.C.P. v11.3</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
+<header><span>F.M.C.P. v11.4</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
 <div class="bar"><span id="net" style="color:#3fb950">● Online</span><div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button><button class="gray" onclick="openLink()">🔗 Thiết bị</button><button class="gray" onclick="openNote()">📝 Ghi chú</button>
 </div></div>
 <div id="chat"></div>
@@ -41,7 +41,7 @@ input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:
 <div id="note-ov" style="position:fixed;inset:0;background:#05070a;display:none;flex-direction:column;padding:20px;z-index:102;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#00ff41;font-weight:bold">📝 SỔ GHI CHÚ & NHẮC VIỆC</span><button class="danger" onclick="document.getElementById('note-ov').style.display='none'">Đóng ✕</button></div><div id="note-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div></div>
 <div id="scr-ov" style="position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:103"><video id="scr-vid" autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video><button class="danger" onclick="stopScreen()" style="position:absolute;top:15px;right:15px">Dừng xem ✕</button></div>
 <script>
-let K=localStorage.getItem("fmcp_api_key")||"",L="VI",P=localStorage.getItem("fmcp_perm")==="true",V=localStorage.getItem("fmcp_voice")==="true",W=false,A=false,S=false,ORB=false,H=[];
+let K=localStorage.getItem("fmcp_api_key")||"",L="VI",P=localStorage.getItem("fmcp_perm")==="true",V=localStorage.getItem("fmcp_voice")==="true",W=false,A=false,S=false,ORB=false,H=[],IMG64="",STREAM=null,LIVECAM=false;
 try{const r=localStorage.getItem("ky_uc_fmcp");if(r)H=JSON.parse(r)}catch(e){}
 const C=document.getElementById("chat");
 function sOrb(c,sub,st){document.getElementById("orb").className="orb "+c;if(sub)document.getElementById("o-sub").innerText=sub;if(st)document.getElementById("o-st").innerText=st}
@@ -52,7 +52,7 @@ function say(t,cb){if(!("speechSynthesis" in window)){if(cb)cb();return}speechSy
 function uV(){const b=document.getElementById("b-voice");b.innerText=V?"🔊 Loa: BẬT":"🔇 Loa: TẮT";b.className=V?"":"gray"}uV();
 function tVoice(){V=!V;localStorage.setItem("fmcp_voice",V);uV();if(V)say(L==="VI"?"Đã bật giọng nam.":"Voice on.")}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let R=null,G=false;
-if(SR){R=new SR();R.onstart=()=>{G=true;sOrb(A||!W?"listen":"",null,A||!W?"ĐANG NGHE...":"CHỜ GỌI 'Ê FMCP'...")};R.onresult=e=>{const raw=e.results[0][0].transcript.trim(),low=raw.toLowerCase().replace(/\./g,""),rx=/^(ê|ơi|này|hey|hello|hi|ok|alo)\s*(f\s*m\s*c\s*p|fmcp|ép mờ xê pê|ép em xi pi),?\s*/i;if(W&&!A){if(rx.test(low)){const c=raw.replace(rx,"").trim();A=true;if(c.length>1){document.getElementById("inp").value=c;send()}else{const m=L==="VI"?"F.M.C.P.: Dạ, ngài cần gì?":"F.M.C.P.: Yes, Boss?";add(m,"ai");if(V)say(m,()=>setTimeout(sMic,400));else setTimeout(sMic,400)}}}else{A=false;document.getElementById("inp").value=raw;send()}};R.onerror=()=>{G=false};R.onend=()=>{G=false;if((W||A)&&!S)setTimeout(sMic,500);else if(!S)sOrb("","","SẴN SÀNG")}}
+if(SR){R=new SR();R.onstart=()=>{G=true;sOrb(A||!W?"listen":"",null,A||!W?"ĐANG NGHE...":"CHỜ GỌI 'Ê FMCP'...")};R.onresult=e=>{const raw=e.results.item(0).item(0).transcript.trim(),low=raw.toLowerCase().replace(/\./g,""),rx=new RegExp("^(ê|ơi|này|hey|hello|hi|ok|alo)\\s*(f\\s*m\\s*c\\s*p|fmcp|ép mờ xê pê|ép em xi pi),?\\s*","i");if(W&&!A){if(rx.test(low)){const c=raw.replace(rx,"").trim();A=true;if(c.length>1){document.getElementById("inp").value=c;send()}else{const m=L==="VI"?"F.M.C.P.: Dạ, ngài cần gì?":"F.M.C.P.: Yes, Boss?";add(m,"ai");if(V)say(m,()=>setTimeout(sMic,400));else setTimeout(sMic,400)}}}else{A=false;document.getElementById("inp").value=raw;send()}};R.onerror=()=>{G=false};R.onend=()=>{G=false;if((W||A)&&!S)setTimeout(sMic,500);else if(!S)sOrb("","","SẴN SÀNG")}}
 function sMic(){if(!R||G||S)return;try{R.lang=L==="VI"?"vi-VN":"en-US";R.start()}catch(e){}}
 function tWake(){if(!R)return alert("Không hỗ trợ.");W=!W;const b=document.getElementById("b-wake");b.innerText=W?"👂 Gọi: BẬT":"👂 Gọi: TẮT";b.className=W?"":"gray";A=false;if(W)sMic();else if(G)R.stop()}
 function mMic(){if(!R)return alert("Không hỗ trợ.");if("speechSynthesis" in window){speechSynthesis.cancel();S=false}A=true;if(G)R.stop();setTimeout(sMic,250)}
@@ -60,134 +60,32 @@ function uP(){const b=document.getElementById("b-perm");if(!navigator.onLine){P=
 function uN(){const n=document.getElementById("net");n.innerText=navigator.onLine?"● Online":"● MẤT MẠNG";n.style.color=navigator.onLine?"#3fb950":"#f85149";uP()}addEventListener("online",uN);addEventListener("offline",uN);uN();
 function tPerm(){if(!navigator.onLine)return alert("Mất mạng!");P=!P;localStorage.setItem("fmcp_perm",P);uP();add(P?"F.M.C.P.: Đã cấp quyền!":"F.M.C.P.: Đã khóa quyền.","ai")}
 function dKey(){const k=prompt("Nhập API Key:",K);if(k&&k.trim()){K=k.trim();localStorage.setItem("fmcp_api_key",K);add("F.M.C.P.: Đã lưu Key!","ai")}}
-if(H.length>0)H.forEach(i=>add(i.parts[0].text,i.role==="user"?"user":"ai"));else add("F.M.C.P.: Sẵn sàng nhận lệnh, thưa ngài!","ai");
+if(H.length>0)H.forEach(i=>add(i.parts.at(0).text,i.role==="user"?"user":"ai"));else add("F.M.C.P.: Sẵn sàng nhận lệnh, thưa ngài!","ai");
 if(!K)setTimeout(dKey,500);
 function dLang(){L=L==="VI"?"EN":"VI";document.getElementById("b-lang").innerText=L}
 function xMem(){localStorage.removeItem("ky_uc_fmcp");H=[];C.innerHTML="";add("F.M.C.P.: Đã xóa ký ức!","ai")}
-function run(m,c,p,r){if(!P)return add("Chưa bật 'Quyền'.","sys");if(m==="ASK"&&!confirm("Cho phép "+c+": "+p+"?"))return;const q=encodeURIComponent(p),g="https://www.google"+".com",y="https://www.youtube"+".com",tt="https://www.tiktok"+".com";if(c==="OPEN_URL")location.href=p.startsWith("http")?p:"https://"+p;else if(c==="OPEN_TT")location.href=p==="home"?tt:tt+"/search?q="+q;else if(c==="SEARCH_WEB")location.href=g+"/search?q="+q;else if(c==="SEARCH_YT")location.href=y+"/results?search_query="+q;else if(c==="OPEN_MAP")location.href=g+"/maps/search/"+q;else if(c==="CALL")location.href="tel:"+p.replace(/\s+/g,"");else if(c==="VIBRATE"&&navigator.vibrate)navigator.vibrate(300);else if(c==="SPEAK")say(r)}
-let IMG64="",STREAM=null,LIVECAM=false;
 function pickImg(el){const f=el.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=()=>{IMG64=rd.result.split(",").at(1);add("[Đã chọn ảnh từ bộ sưu tập]","sys");if(!document.getElementById("inp").value)document.getElementById("inp").value="Phân tích ảnh này giúp tôi"};rd.readAsDataURL(f)}
-async function openCam(){if(!P)return add("Chưa bật 'Quyền' ở thanh trên.","sys");try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});document.getElementById("vid").srcObject=STREAM;document.getElementById("cam-ov").style.display="flex";if(!V){V=true;uV()}}catch(e){alert("Không mở được Camera. Ngài hãy cấp quyền Camera cho trình duyệt!")}}
+async function openCam(){if(!P)return add("Chưa bật 'Quyền'.","sys");try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});document.getElementById("vid").srcObject=STREAM;document.getElementById("cam-ov").style.display="flex";if(!V){V=true;uV()}}catch(e){alert("Hãy cấp quyền Camera cho trình duyệt!")}}
 function closeCam(){LIVECAM=false;if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}document.getElementById("cam-ov").style.display="none"}
 function grabFrame(){const v=document.getElementById("vid"),c=document.getElementById("cvs");if(!v.videoWidth)return"";c.width=480;c.height=Math.round(v.videoHeight*(480/v.videoWidth));c.getContext("2d").drawImage(v,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.7).split(",").at(1)}
-function snapCam(){IMG64=grabFrame();document.getElementById("cam-sub").innerText="Đã chụp khung hình! Đang phân tích...";document.getElementById("inp").value="Bạn đang thấy gì qua camera?";send()}
-function toggleLiveCam(){LIVECAM=!LIVECAM;const b=document.getElementById("b-livecam"),st=document.getElementById("cam-st");if(LIVECAM){b.innerText="👁️ Live Cam: BẬT";b.className="live";st.innerText="● LIVESTREAM THỊ GIÁC ĐANG BẬT";mMic()}else{b.innerText="👁️ Live Cam: TẮT";b.className="warn";st.innerText="● CAMERA SẴN SÀNG"}}
-function send(){
-  if(!K)return dKey();
-  if(!navigator.onLine)return add("Mất mạng.","sys");
-  const i=document.getElementById("inp"),t=i.value.trim();
-  if(!t&&!IMG64)return;
-  if(LIVECAM&&!IMG64)IMG64=grabFrame();
-  const txt=t||"Xem ảnh này";
-  add(IMG64?"🖼️ "+txt:txt,"user");
-  sOrb("","Ngài: "+txt,"ĐANG XỬ LÝ...");
-  i.value="";
-  H.push({role:"user",parts:new Array({text:txt})});
-  const sys=(L==="VI"?"Bạn là F.M.C.P., AI nam trung thành, gọi người dùng là 'Ngài', trả lời cực kỳ ngắn gọn, tự nhiên tiếng Việt. ":"You are F.M.C.P., loyal male AI, call user 'Boss', very concise. ")+"KHÔNG tự đề xuất tìm kiếm khi hỏi đáp thường. Khi ra lệnh hành động, cuối câu chèn 1 thẻ: ##EXEC;OPEN_TT;home##, ##EXEC;OPEN_TT;từ khóa##, ##EXEC;SEARCH_YT;từ khóa##, ##EXEC;SEARCH_WEB;từ khóa##, ##EXEC;OPEN_URL;https://...##, ##EXEC;OPEN_MAP;địa điểm##, ##EXEC;CALL;số đt##, ##EXEC;VIBRATE;on##, ##EXEC;SPEAK;on##, ##EXEC;NOTE;nội dung##, ##EXEC;PC;lệnh##.";
-  const msgs=new Array({role:"system",content:sys}).concat(H.slice(-10).map(m=>({role:m.role==="model"?"assistant":"user",content:m.parts.at(0).text})));
-  const model=IMG64?"meta-llama/llama-4-scout-17b-16e-instruct":"llama-3.3-70b-versatile";
-  if(IMG64){
-    msgs.at(-1).content=new Array({type:"text",text:txt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+IMG64}});
-    IMG64="";
-  }
-  const x=new XMLHttpRequest();
-  x.open("POST",["https://api","groq","com/openai/v1/chat/completions"].join("."));
-  x.setRequestHeader("Content-Type","application/json");
-  x.setRequestHeader("Authorization","Bearer "+K);
-  x.onload=()=>{
-    try{
-      const d=JSON.parse(x.responseText);
-      if(d.error)throw new Error(d.error.message);
-      const raw=d.choices.at(0).message.content;
-      const m=raw.match(/##(EXEC|ASK);([A-Z_]+);(.+?)##/);
-      const rep=raw.replace(/##.+?##/g,"").trim();
-      add("F.M.C.P.: "+rep,"ai");
-      if(document.getElementById("cam-sub"))document.getElementById("cam-sub").innerText=rep;
-      H.push({role:"model",parts:new Array({text:rep})});
-      localStorage.setItem("ky_uc_fmcp",JSON.stringify(H.slice(-40)));
-      const af=()=>{if(W||ORB||LIVECAM)setTimeout(sMic,500);if(m)setTimeout(()=>run(m.at(1),m.at(2),m.at(3).trim(),rep),300)};
-      if(V&&(!m||m.at(2)!=="SPEAK"))say(rep,af);
-      else{sOrb("",rep,"SẴN SÀNG");af()}
-    }catch(e){add("F.M.C.P. LỖI: "+e.message,"ai");H.pop()}
-  };
-  x.send(JSON.stringify({model:model,messages:msgs,max_tokens:500}));
-}
+function snapCam(){IMG64=grabFrame();document.getElementById("cam-sub").innerText="Đang phân tích...";document.getElementById("inp").value="Bạn đang thấy gì qua camera?";send()}
+function toggleLiveCam(){LIVECAM=!LIVECAM;const b=document.getElementById("b-livecam"),st=document.getElementById("cam-st");if(LIVECAM){b.innerText="👁️ Live Cam: BẬT";b.className="live";st.innerText="● LIVESTREAM ĐANG BẬT";mMic()}else{b.innerText="👁️ Live Cam: TẮT";b.className="warn";st.innerText="● CAMERA SẴN SÀNG"}}
+function run(m,c,p,r){if(!P)return add("Chưa bật 'Quyền'.","sys");if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST",PC_URL+"/cmd");x.setRequestHeader("Content-Type","application/json");x.onload=()=>add("[PC]: Đã chạy "+p,"sys");x.onerror=()=>add("[PC LỖI]: Không kết nối được PC!","sys");x.send(JSON.stringify({cmd:p}));return}if(DC&&DC.readyState==="open"&&confirm("Gửi lệnh ["+c+"] sang thiết bị kia?")){DC.send(JSON.stringify({cmd:c,param:p,txt:r}));add("[P2P]: Đã gửi "+c,"sys");return}if(m==="ASK"&&!confirm("Cho phép "+c+": "+p+"?"))return;const q=encodeURIComponent(p),g="https://www.google"+".com",y="https://www.youtube"+".com",tt="https://www.tiktok"+".com";if(c==="OPEN_URL")location.href=p.startsWith("http")?p:"https://"+p;else if(c==="OPEN_TT")location.href=p==="home"?tt:tt+"/search?q="+q;else if(c==="SEARCH_WEB")location.href=g+"/search?q="+q;else if(c==="SEARCH_YT")location.href=y+"/results?search_query="+q;else if(c==="OPEN_MAP")location.href=g+"/maps/search/"+q;else if(c==="CALL")location.href="tel:"+p.replace(/\s+/g,"");else if(c==="VIBRATE"&&navigator.vibrate)navigator.vibrate(300);else if(c==="SPEAK")say(r)}
+function send(){if(!K)return dKey();if(!navigator.onLine)return add("Mất mạng.","sys");const i=document.getElementById("inp"),t=i.value.trim();if(!t&&!IMG64)return;if(LIVECAM&&!IMG64)IMG64=grabFrame();const txt=t||"Xem ảnh này";add(IMG64?"🖼️ "+txt:txt,"user");sOrb("","Ngài: "+txt,"ĐANG XỬ LÝ...");i.value="";H.push({role:"user",parts:new Array({text:txt})});const sys=(L==="VI"?"Bạn là F.M.C.P., AI nam trung thành, gọi người dùng là 'Ngài', trả lời cực kỳ ngắn gọn, tự nhiên tiếng Việt. ":"You are F.M.C.P., loyal male AI, call user 'Boss', very concise. ")+"KHÔNG tự đề xuất tìm kiếm khi hỏi đáp thường. Khi ra lệnh hành động, cuối câu chèn 1 thẻ: ##EXEC;OPEN_TT;home##, ##EXEC;OPEN_TT;từ khóa##, ##EXEC;SEARCH_YT;từ khóa##, ##EXEC;SEARCH_WEB;từ khóa##, ##EXEC;OPEN_URL;https://...##, ##EXEC;OPEN_MAP;địa điểm##, ##EXEC;CALL;số đt##, ##EXEC;VIBRATE;on##, ##EXEC;SPEAK;on##, ##EXEC;NOTE;nội dung##, ##EXEC;PC;lệnh##.";const msgs=new Array({role:"system",content:sys}).concat(H.slice(-10).map(m=>({role:m.role==="model"?"assistant":"user",content:m.parts.at(0).text})));const model=IMG64?"meta-llama/llama-4-scout-17b-16e-instruct":"llama-3.3-70b-versatile";if(IMG64){msgs.at(-1).content=new Array({type:"text",text:txt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+IMG64}});IMG64=""}const x=new XMLHttpRequest();x.open("POST",["https://api","groq","com/openai/v1/chat/completions"].join("."));x.setRequestHeader("Content-Type","application/json");x.setRequestHeader("Authorization","Bearer "+K);x.onload=()=>{try{const d=JSON.parse(x.responseText);if(d.error)throw new Error(d.error.message);const raw=d.choices.at(0).message.content,m=raw.match(/##(EXEC|ASK);([A-Z_]+);(.+?)##/),rep=raw.replace(/##.+?##/g,"").trim();add("F.M.C.P.: "+rep,"ai");if(document.getElementById("cam-sub"))document.getElementById("cam-sub").innerText=rep;H.push({role:"model",parts:new Array({text:rep})});localStorage.setItem("ky_uc_fmcp",JSON.stringify(H.slice(-40)));const af=()=>{if(W||ORB||LIVECAM)setTimeout(sMic,500);if(m)setTimeout(()=>run(m.at(1),m.at(2),m.at(3).trim(),rep),300)};if(V&&(!m||m.at(2)!=="SPEAK"))say(rep,af);else{sOrb("",rep,"SẴN SÀNG");af()}}catch(e){add("F.M.C.P. LỖI: "+e.message,"ai");H.pop()}};x.send(JSON.stringify({model:model,messages:msgs,max_tokens:500}))}
 let PC_CONN=null,DC=null,NOTES=JSON.parse(localStorage.getItem("fmcp_notes")||"[]"),PC_URL=localStorage.getItem("fmcp_pc")||"";
 function openNotes(){document.getElementById("note-ov").style.display="flex";renderNotes()}
 function addNote(){const v=document.getElementById("note-inp").value.trim();if(!v)return;NOTES.push(v);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));document.getElementById("note-inp").value="";renderNotes()}
 function delNote(idx){NOTES.splice(idx,1);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));renderNotes()}
 function renderNotes(){const l=document.getElementById("note-list");l.innerHTML=NOTES.length?NOTES.map((n,i)=>'<div style="background:#161b22;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center"><span>📌 '+n+'</span><button class="danger" onclick="delNote('+i+')">Xóa</button></div>').join(""):'<div style="color:#8b949e">Chưa có ghi chú nào.</div>'}
 function setPC(){const u=prompt("Nhập địa chỉ Trạm PC Windows:",PC_URL);if(u!==null){PC_URL=u.trim();localStorage.setItem("fmcp_pc",PC_URL);add(PC_URL?"[PC]: Đã lưu "+PC_URL:"[PC]: Đã ngắt PC.","sys")}}
-async function openLink(){
-  if(!P)return add("Chưa bật 'Quyền'.","sys");
-  document.getElementById("link-ov").style.display="flex";
-  const box=document.getElementById("my-peer-id");
-  try{
-    if(!PC_CONN){
-      box.innerText="Đang khởi tạo kênh...";
-      PC_CONN=new RTCPeerConnection({iceServers:[]});
-      DC=PC_CONN.createDataChannel("fmcp");
-      setupDC(DC);
-      PC_CONN.ondatachannel=e=>setupDC(e.channel);
-      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
-      const offer=await PC_CONN.createOffer();
-      await PC_CONN.setLocalDescription(offer);
-      setTimeout(()=>{
-        if(PC_CONN&&PC_CONN.localDescription){
-          box.innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
-        }
-      },300);
-    }
-  }catch(err){
-    box.innerText="Lỗi: "+err.message;
-  }
-}
-async function connectPeer(){
-  const raw=document.getElementById("target-id").value.trim();
-  if(!raw)return alert("Dán mã kết nối từ máy kia vào!");
-  try{
-    const desc=JSON.parse(atob(raw));
-    if(!PC_CONN){
-      PC_CONN=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});
-      PC_CONN.ondatachannel=e=>setupDC(e.channel);
-      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams[0];document.getElementById("scr-ov").style.display="flex"};
-    }
-    await PC_CONN.setRemoteDescription(desc);
-    if(desc.type==="offer"){
-      if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();
-      const ans=await PC_CONN.createAnswer();
-      await PC_CONN.setLocalDescription(ans);
-      PC_CONN.onicecandidate=e=>{if(!e.candidate){document.getElementById("my-peer-id").innerText=btoa(JSON.stringify(PC_CONN.localDescription));alert("Đã tạo mã Phản Hồi! Ngài hãy copy mã mới ở ô trên dán ngược lại máy 1 để hoàn tất.")}};
-    }
-  }catch(e){alert("Mã kết nối chưa hợp lệ!")}
-}
-function setupDC(ch){
-  DC=ch;
-  DC.onopen=()=>{document.getElementById("link-st").innerText="● Đã ghép đôi P2P thành công!";document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã kết nối 2 thiết bị!","sys")};
- DC.onmessage=async e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);if(d.vidOffer){if(confirm("Thiết bị kia đang phát màn hình cho ngài xem. Mở ngay?")){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidOffer)))));const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>DC.send(JSON.stringify({vidAns:btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))})),300)}return}if(d.vidAns){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidAns)))));return}add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};
-  DC.onclose=()=>dropPeer();
-}
+async function openLink(){if(!P)return add("Chưa bật 'Quyền'.","sys");document.getElementById("link-ov").style.display="flex";const box=document.getElementById("my-peer-id");try{if(!PC_CONN){box.innerText="Đang khởi tạo kênh...";PC_CONN=new RTCPeerConnection({iceServers:[]});DC=PC_CONN.createDataChannel("fmcp");setupDC(DC);PC_CONN.ondatachannel=e=>setupDC(e.channel);PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};const offer=await PC_CONN.createOffer();await PC_CONN.setLocalDescription(offer);setTimeout(()=>{if(PC_CONN&&PC_CONN.localDescription)box.innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))},300)}}catch(err){box.innerText="Lỗi: "+err.message}}
+async function connectPeer(){const raw=document.getElementById("target-id").value.trim();if(!raw)return alert("Dán mã kết nối từ máy kia vào!");try{const desc=JSON.parse(decodeURIComponent(escape(atob(raw))));if(desc.type==="offer"){if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();if(PC_CONN)PC_CONN.close();PC_CONN=new RTCPeerConnection({iceServers:[]});PC_CONN.ondatachannel=e=>setupDC(e.channel);PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};await PC_CONN.setRemoteDescription(desc);const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>{document.getElementById("my-peer-id").innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));alert("Đã tạo mã Phản Hồi ở ô trên cùng! Hãy copy mã đó dán ngược lại Máy 1.")},300)}else{await PC_CONN.setRemoteDescription(desc)}}catch(e){alert("Lỗi kết nối: "+e.message)}}
+function setupDC(ch){DC=ch;DC.onopen=()=>{document.getElementById("link-st").innerText="● Đã ghép đôi P2P thành công!";document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã kết nối 2 thiết bị!","sys")};DC.onmessage=async e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);if(d.vidOffer){if(confirm("Thiết bị kia đang phát màn hình cho ngài xem. Mở ngay?")){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidOffer)))));const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>DC.send(JSON.stringify({vidAns:btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))})),300)}return}if(d.vidAns){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidAns)))));return}add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};DC.onclose=()=>dropPeer()}
 function dropPeer(){if(PC_CONN){PC_CONN.close();PC_CONN=null;DC=null}document.getElementById("link-st").innerText="● Đã ngắt kết nối";document.getElementById("link-st").style.color="#f85149"}
 async function scanBLE(){if(!navigator.bluetooth)return alert("Không hỗ trợ Bluetooth.");try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true});add("[BLE]: Đã nối "+dev.name,"sys")}catch(e){add("[BLE]: Đã hủy.","sys")}}
-async function shareScreen(){
-  if(!PC_CONN||!DC||DC.readyState!=="open")return alert("Cần ghép đôi P2P trước!");
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");
-  if(!confirm("Cho phép thiết bị kia xem màn hình của bạn?"))return;
-  try{
-    const s=await navigator.mediaDevices.getDisplayMedia({video:true});
-    s.getTracks().forEach(t=>PC_CONN.addTrack(t,s));
-    const offer=await PC_CONN.createOffer();
-    await PC_CONN.setLocalDescription(offer);
-    setTimeout(()=>{
-      const vidCode=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
-      DC.send(JSON.stringify({vidOffer:vidCode}));
-      add("[P2P]: Đang phát màn hình sang thiết bị kia...","sys");
-    },300);
-    s.getVideoTracks()[0].onended=()=>add("[P2P]: Đã dừng chia sẻ màn hình.","sys");
-  }catch(e){add("[P2P]: Đã hủy chia sẻ.","sys")}
-}
+async function shareScreen(){if(!PC_CONN||!DC||DC.readyState!=="open")return alert("Cần ghép đôi P2P trước!");if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return alert("Hãy bật chia sẻ màn hình từ máy tính!");if(!confirm("Cho phép thiết bị kia xem màn hình của bạn?"))return;try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});s.getTracks().forEach(t=>PC_CONN.addTrack(t,s));const offer=await PC_CONN.createOffer();await PC_CONN.setLocalDescription(offer);setTimeout(()=>{const vidCode=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));DC.send(JSON.stringify({vidOffer:vidCode}));add("[P2P]: Đang phát màn hình sang thiết bị kia...","sys")},300);s.getVideoTracks().at(0).onended=()=>add("[P2P]: Đã dừng chia sẻ màn hình.","sys")}catch(e){add("[P2P]: Đã hủy chia sẻ.","sys")}}
+function stopWatchScr(){document.getElementById("scr-ov").style.display="none";const v=document.getElementById("scr-vid");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}}
 addEventListener("offline",dropPeer);
-const baseRun=run;run=function(m,c,p,r){if(c==="NOTE"){NOTES.push(p);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));add("📌 Đã lưu ghi chú: "+p,"sys");return}if(c==="PC"){if(!PC_URL)return add("Chưa cài địa chỉ Trạm PC!","sys");const x=new XMLHttpRequest();x.open("POST","https://api.groq"+".com/openai/v1/chat/completions");x.setRequestHeader("Content-Type","application/json");x.setRequestHeader("Authorization","Bearer "+K);
 </script>
 </body>
 </html>
