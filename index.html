@@ -29,7 +29,7 @@ input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:
 </style>
 </head>
 <body>
-<header><span>F.M.C.P. v11.5</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
+<header><span>F.M.C.P. v11.6</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
 <div class="bar"><span id="net" style="color:#3fb950">● Online</span><div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button><button class="gray" onclick="openLink()">🔗 Thiết bị</button><button class="gray" onclick="openNote()">📝 Ghi chú</button>
 </div></div>
 <div id="chat"></div>
@@ -130,8 +130,51 @@ function addNote(){const v=document.getElementById("note-inp").value.trim();if(!
 function delNote(idx){NOTES.splice(idx,1);localStorage.setItem("fmcp_notes",JSON.stringify(NOTES));renderNotes()}
 function renderNotes(){const l=document.getElementById("note-list");l.innerHTML=NOTES.length?NOTES.map((n,i)=>'<div style="background:#161b22;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center"><span>📌 '+n+'</span><button class="danger" onclick="delNote('+i+')">Xóa</button></div>').join(""):'<div style="color:#8b949e">Chưa có ghi chú nào.</div>'}
 function setPC(){const u=prompt("Nhập địa chỉ Trạm PC Windows:",PC_URL);if(u!==null){PC_URL=u.trim();localStorage.setItem("fmcp_pc",PC_URL);add(PC_URL?"[PC]: Đã lưu "+PC_URL:"[PC]: Đã ngắt PC.","sys")}}
-async function openLink(){if(!P)return add("Chưa bật 'Quyền'.","sys");document.getElementById("link-ov").style.display="flex";const box=document.getElementById("my-peer-id");try{if(!PC_CONN){box.innerText="Đang khởi tạo kênh...";PC_CONN=new RTCPeerConnection({iceServers:[]});DC=PC_CONN.createDataChannel("fmcp");setupDC(DC);PC_CONN.ondatachannel=e=>setupDC(e.channel);PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};const offer=await PC_CONN.createOffer();await PC_CONN.setLocalDescription(offer);setTimeout(()=>{if(PC_CONN&&PC_CONN.localDescription)box.innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))},300)}}catch(err){box.innerText="Lỗi: "+err.message}}
-async function connectPeer(){const raw=document.getElementById("target-id").value.trim();if(!raw)return alert("Dán mã kết nối từ máy kia vào!");try{const desc=JSON.parse(decodeURIComponent(escape(atob(raw))));if(desc.type==="offer"){if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();if(PC_CONN)PC_CONN.close();PC_CONN=new RTCPeerConnection({iceServers:[]});PC_CONN.ondatachannel=e=>setupDC(e.channel);PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};await PC_CONN.setRemoteDescription(desc);const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>{document.getElementById("my-peer-id").innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));alert("Đã tạo mã Phản Hồi ở ô trên cùng! Hãy copy mã đó dán ngược lại Máy 1.")},300)}else{await PC_CONN.setRemoteDescription(desc)}}catch(e){alert("Lỗi kết nối: "+e.message)}}
+async function openLink(){
+  if(!P)return add("Chưa bật 'Quyền'.","sys");
+  document.getElementById("link-ov").style.display="flex";
+  const box=document.getElementById("my-peer-id");
+  try{
+    if(!PC_CONN){
+      box.innerText="Đang gom cổng mạng (chờ 1 giây)...";
+      const cfg={iceServers:new Array({urls:["stun:stun","l","google","com:19302"].join(".")})};
+      PC_CONN=new RTCPeerConnection(cfg);
+      DC=PC_CONN.createDataChannel("fmcp");
+      setupDC(DC);
+      PC_CONN.ondatachannel=e=>setupDC(e.channel);
+      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
+      const offer=await PC_CONN.createOffer();
+      await PC_CONN.setLocalDescription(offer);
+      setTimeout(()=>{
+        if(PC_CONN&&PC_CONN.localDescription)box.innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
+      },1200);
+    }
+  }catch(err){box.innerText="Lỗi: "+err.message}
+}
+async function connectPeer(){
+  const raw=document.getElementById("target-id").value.trim();
+  if(!raw)return alert("Dán mã kết nối từ máy kia vào!");
+  try{
+    const desc=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(desc.type==="offer"){
+      if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();
+      if(PC_CONN)PC_CONN.close();
+      const cfg={iceServers:new Array({urls:["stun:stun","l","google","com:19302"].join(".")})};
+      PC_CONN=new RTCPeerConnection(cfg);
+      PC_CONN.ondatachannel=e=>setupDC(e.channel);
+      PC_CONN.ontrack=e=>{document.getElementById("scr-vid").srcObject=e.streams.at(0);document.getElementById("scr-ov").style.display="flex"};
+      await PC_CONN.setRemoteDescription(desc);
+      const ans=await PC_CONN.createAnswer();
+      await PC_CONN.setLocalDescription(ans);
+      setTimeout(()=>{
+        document.getElementById("my-peer-id").innerText=btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))));
+        alert("Đã tạo mã Phản Hồi ở ô trên cùng! Hãy copy mã đó dán ngược lại Máy 1.");
+      },1200);
+    }else{
+      await PC_CONN.setRemoteDescription(desc);
+    }
+  }catch(e){alert("Lỗi kết nối: "+e.message)}
+}
 function setupDC(ch){DC=ch;DC.onopen=()=>{document.getElementById("link-st").innerText="● Đã ghép đôi P2P thành công!";document.getElementById("link-st").style.color="#00ff41";add("[P2P]: Đã kết nối 2 thiết bị!","sys")};DC.onmessage=async e=>{if(!P||!navigator.onLine)return;const d=JSON.parse(e.data);if(d.vidOffer){if(confirm("Thiết bị kia đang phát màn hình cho ngài xem. Mở ngay?")){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidOffer)))));const ans=await PC_CONN.createAnswer();await PC_CONN.setLocalDescription(ans);setTimeout(()=>DC.send(JSON.stringify({vidAns:btoa(unescape(encodeURIComponent(JSON.stringify(PC_CONN.localDescription))))})),300)}return}if(d.vidAns){await PC_CONN.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(d.vidAns)))));return}add("[Máy kia]: "+d.txt,"sys");if(d.cmd)run("ASK",d.cmd,d.param,d.txt);else if(V)say(d.txt)};DC.onclose=()=>dropPeer()}
 function dropPeer(){if(PC_CONN){PC_CONN.close();PC_CONN=null;DC=null}document.getElementById("link-st").innerText="● Đã ngắt kết nối";document.getElementById("link-st").style.color="#f85149"}
 async function scanBLE(){if(!navigator.bluetooth)return alert("Không hỗ trợ Bluetooth.");try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true});add("[BLE]: Đã nối "+dev.name,"sys")}catch(e){add("[BLE]: Đã hủy.","sys")}}
