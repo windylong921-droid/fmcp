@@ -29,7 +29,7 @@ input{flex:1;padding:12px;border-radius:8px;border:1px solid #30363d;background:
 </style>
 </head>
 <body>
-<header><span>F.M.C.P. v11.7</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
+<header><span>F.M.C.P. v11.8</span><div style="display:flex;gap:5px"><button class="live" onclick="oOrb()">🌌 Live</button><button onclick="dLang()" id="b-lang">VI</button><button class="gray" onclick="dKey()">Key</button><button class="danger" onclick="xMem()">Xóa</button></div></header>
 <div class="bar"><span id="net" style="color:#3fb950">● Online</span><div style="display:flex;gap:4px"><button id="b-wake" class="gray" onclick="tWake()">👂 Gọi: TẮT</button><button id="b-voice" class="gray" onclick="tVoice()">🔇 Loa: TẮT</button><button id="b-perm" class="warn" onclick="tPerm()">Quyền: KHÓA</button><button class="gray" onclick="openLink()">🔗 Thiết bị</button><button class="gray" onclick="openNote()">📝 Ghi chú</button>
 </div></div>
 <div id="chat"></div>
@@ -158,7 +158,6 @@ async function connectPeer(){
     const desc=JSON.parse(decodeURIComponent(escape(atob(raw))));
     if(desc.type==="offer"){
       if(!confirm("Thiết bị kia xin phép ghép đôi điều khiển. Ngài có đồng ý không?"))return dropPeer();
-      if(PC_CONN)PC_CONN.close();
       const cfg={iceServers:new Array({urls:atob("c3R1bjpzdHVuLmwuZ29vZ2xlLmNvbToxOTMwMg==")})};
       PC_CONN=new RTCPeerConnection(cfg);
       PC_CONN.ondatachannel=e=>setupDC(e.channel);
